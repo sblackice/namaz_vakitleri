@@ -16,6 +16,7 @@ public class DayDetailActivity extends Activity {
         Tema.uygula(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_day);
+        Ui.edgeToEdge(this);
         int idx = getIntent().getIntExtra(EXTRA_INDEX, -1);
         if (idx < 0 || idx >= DiniGunler.LISTE.length) {
             finish();

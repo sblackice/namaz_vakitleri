@@ -1,17 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="tr.kolay.namazvakti"
-    android:versionCode="9"
-    android:versionName="2.7">
+    android:versionCode="10"
+    android:versionName="2.8">
 
-    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36" />
 
     <!-- İnternet yalnızca Menü → "En Yakın Cami" sayfasında (harita ve cami listesi) kullanılır.
          Vakitler, ezan, kıble, dualar, Esmâ-ül Hüsnâ ve zikirmatik internetsiz çalışır. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
-    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- Tam vaktinde alarm: kullanıcı Ezan sayfasındaki düğmeyle izin verir (Android 14+ varsayılan olarak kapalı).
+         USE_EXACT_ALARM Google Play'de yalnızca alarm/takvim uygulamalarına izin verildiği için kullanılmaz. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Ezan çalarken ekran kapalı olsa da sesin kesilmemesi için. -->
@@ -35,9 +36,10 @@
     <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
 
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:enableOnBackInvokedCallback="true"
         android:theme="@style/AppTheme">
 
         <activity

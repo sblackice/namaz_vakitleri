@@ -205,8 +205,18 @@ final class CamiPage extends Page {
             if (!Prefs.sp(activity).getBoolean("askedLocCami", false)) {
                 Prefs.sp(activity).edit().putBoolean("askedLocCami", true).apply();
                 status.setText("En yakın camileri bulmak için konum izni gerekir.");
-                activity.requestPermissions(new String[] {Manifest.permission.ACCESS_COARSE_LOCATION,
-                        Manifest.permission.ACCESS_FINE_LOCATION}, REQ_LOCATION);
+                Ui.locationDisclosure(activity, "En yakın camileri haritada göstermek için konumunuz "
+                        + "kullanılır. Bunun için konumunuzun çevresindeki camiler OpenStreetMap "
+                        + "sunucularından sorgulanır; bu sorguda konumunuzun koordinatları gönderilir. "
+                        + "Konum yalnızca bu sayfa açıkken okunur.", new Runnable() {
+                            @Override public void run() {
+                                activity.requestPermissions(new String[] {
+                                        Manifest.permission.ACCESS_COARSE_LOCATION,
+                                        Manifest.permission.ACCESS_FINE_LOCATION}, REQ_LOCATION);
+                            }
+                        }, new Runnable() {
+                            @Override public void run() { useSavedPlace("Konum kullanılmadı."); }
+                        });
                 return;
             }
             useSavedPlace("Konum izni verilmedi.");

@@ -16,7 +16,7 @@ echo "1/5 Kaynaklar (aapt)"
 aapt package -f -m --auto-add-overlay \
   -M "$APP/AndroidManifest.xml" -S "$APP/res" -A "$APP/assets" -I "$ANDROID_JAR" \
   -J "$OUT/gen" -F "$OUT/res.apk" \
-  --min-sdk-version 24 --target-sdk-version 34
+  --min-sdk-version 24 --target-sdk-version 36
 
 echo "2/5 Java derleme (javac)"
 find "$APP/java" "$OUT/gen" -name '*.java' > "$OUT/sources.txt"

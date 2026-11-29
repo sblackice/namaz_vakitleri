@@ -9,6 +9,21 @@ Reklam ve takip yoktur. İnternet yalnızca **Menü → En Yakın Cami** sayfas�
 <img src="docs/ekran-goruntuleri/11-menu.png" width="200"> <img src="docs/ekran-goruntuleri/12-zikirmatik.png" width="200"> <img src="docs/ekran-goruntuleri/13-esmaul-husna.png" width="200"> <img src="docs/ekran-goruntuleri/13b-esmaul-husna-detay.png" width="200"> <img src="docs/ekran-goruntuleri/16-en-yakin-cami.png" width="200">
 <img src="docs/ekran-goruntuleri/14-renk-temasi.png" width="200"> <img src="docs/ekran-goruntuleri/15a-tema-beyaz-kirmizi.png" width="200"> <img src="docs/ekran-goruntuleri/15b-tema-pudra-yesil.png" width="200"> <img src="docs/ekran-goruntuleri/15d-tema-siyah-beyaz.png" width="200"> <img src="docs/ekran-goruntuleri/15e-tema-siyah-kirmizi.png" width="200">
 
+## 2.8 sürümünde neler değişti? (Google Play hazırlığı)
+
+- **Android 16 hedefi** (Google Play'in 2026 şartı) ve buna bağlı değişiklikler:
+  - Ekran kenardan kenara: içerik, durum çubuğu ve alttaki gezinme çubuğu kadar içeri itilir.
+  - Geri hareketi Android 13+ yöntemiyle (menü açıksa kapanır, başka sayfadaysa Ana Sayfa'ya döner).
+- **Alarm izni değişti:** Google Play'in yalnızca alarm/takvim uygulamalarına verdiği `USE_EXACT_ALARM` kaldırıldı.
+  Ezanın tam vaktinde okunması için **Ezan** sayfasındaki "Tam vaktinde alarm" satırından izin verilmelidir
+  (Android 14 ve sonrasında bu izin varsayılan olarak kapalıdır; verilmezse ezan birkaç dakika gecikebilir).
+- **Konum bilgilendirmesi:** Konum izni istenmeden önce neden ve nasıl kullanılacağı anlatılır.
+  Şehir seçiminde yalnızca **yaklaşık konum** istenir.
+- **Gizlilik politikası:** Diğer Ayarlar → **Gizlilik Politikası** ve [`docs/GIZLILIK.md`](docs/GIZLILIK.md).
+- Ayarların Google yedeğine alınması kapatıldı (konum bilgisi telefondan çıkmasın diye).
+- **Google Play dosyası (AAB):** `./build_aab.sh` → `dist/KolayNamazVakti-2.8.aab`. Hazırlık listesi: [`docs/PLAY_HAZIRLIK.md`](docs/PLAY_HAZIRLIK.md).
+- Bu değişiklikler **gerçek telefonda denenmedi**; özellikle Android 15/16 telefonlarda ekran kenarları kontrol edilmeli.
+
 ## 2.7 sürümünde neler değişti?
 
 - **Kurulum dosyasının adında sürüm yazar:** `KolayNamazVakti-2.7.apk`. Her güncellemede ad kendiliğinden değişir
@@ -147,7 +162,7 @@ Bu sürüm, 2.3 (ilçeler, hazır ezan sesleri, Menü) ile ayrı bir dalda geli�
 **Gereken:** Android 7.0 veya daha yeni bir telefon.
 
 APK dosyasının SHA-256 özeti (dosyanın bozulmadığını kontrol etmek isteyenler için):
-`8d4cdfb3ad5318bdf4873af385bd2fb10ce1dafa8f08edf2b8088adfdbe95d5d`
+`e083147eea6ad57a743c78dc0188f1f077281576d704ab2e737d56c1cc061f92`
 
 ## Neler var?
 
@@ -230,7 +245,7 @@ Telefonunuzda bir ezan ses dosyası (ör. MP3) varsa:
 #   https://repo1.maven.org/maven2/org/robolectric/android-all/14-robolectric-10818077/
 ANDROID_JAR=/yol/android-all-14-robolectric-10818077.jar ./build.sh     # → build/KolayNamazVakti-<sürüm>.apk ve dist/ klasörüne kopyası
 
-# Otomatik testler (telefon gerekmez, Robolectric ile; 92 test, ekran görüntülerini de üretir):
+# Otomatik testler (telefon gerekmez, Robolectric ile; 97 test, ekran görüntülerini de üretir):
 ANDROID_JAR=... AXT_SHIM_JAR=... ./test.sh
 # Esmâ-ül Hüsnâ yazı tipi: npm @expo-google-fonts/aref-ruqaa 0.4.1 → assets/fonts (SIL OFL 1.1)
 ```
@@ -242,6 +257,7 @@ ANDROID_JAR=... AXT_SHIM_JAR=... ./test.sh
   - Hicri takvim: `HicriTablo.java` (otomatik üretilir), `Times.hijriDiyanet`.
   - İçerik: `Hadisler.java`, `Dualar.java`, `KuranMetni.java` (otomatik üretilir), `DiniGunler.java`.
   - Ezan: `AlarmScheduler` (kesin alarm) → `AlarmReceiver` → `AdhanService` (ön plan medya servisi) veya `Notifier`.
+- `build_aab.sh` — Google Play için AAB üretir (aapt2 + bundletool; bundletool `tools/aab` ile Google Maven'den indirilir).
 - `tools/esma_ses_bol.py` — Esmâ-ül Hüsnâ grup kayıtlarını 99 ayrı ses dosyasına böler (ffmpeg gerekir).
 - `tools/menu_simgeleri_uret.py` — alt menünün 3 boyutlu görünümlü simgelerini kodla çizer (Python + Pillow + numpy).
 - `tools/robotest` — otomatik testler; ekran görüntülerini `docs/ekran-goruntuleri` içine yazar.

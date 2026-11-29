@@ -472,8 +472,55 @@ public class MenuTest {
     @Test
     public void camiSayfasiKonumIzniIster() {
         MainActivity a = openPage(R.id.menu_cami, MainActivity.CAMI);
+        AlertDialog info = (AlertDialog) ShadowDialog.getLatestDialog();
+        assertTrue("önce konum bilgilendirmesi", info.isShowing());
+        info.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        ShadowLooper.idleMainLooper();
         String[] asked = shadowOf(a).getLastRequestedPermission().requestedPermissions;
         assertEquals(android.Manifest.permission.ACCESS_COARSE_LOCATION, asked[0]);
+    }
+
+    /** Geri: menü açıksa kapanır, başka sayfadaysa Ana Sayfa'ya döner (Android 16 geri hareketi dahil). */
+    @Test
+    public void geriTusuMenuyuKapatirSonraAnaSayfayaDoner() {
+        MainActivity a = start();
+        assertFalse("Ana Sayfa'da geri sistemindir", a.handleBack());
+        assertFalse(a.backCallbackRegistered());
+        a.findViewById(R.id.tab_menu).performClick();
+        assertTrue(a.menuOpen());
+        assertTrue("menü açıkken geri hareketi kayıtlı", a.backCallbackRegistered());
+        assertTrue(a.handleBack());
+        assertFalse(a.menuOpen());
+        a.findViewById(R.id.tab_qibla).performClick();
+        assertTrue(a.backCallbackRegistered());
+        assertTrue(a.handleBack());
+        assertEquals(MainActivity.HOME, a.currentTab());
+        assertFalse(a.backCallbackRegistered());
+    }
+
+    /** Gizlilik politikası uygulamanın içinde okunabilir ve konum kullanımını anlatır. */
+    @Test
+    public void gizlilikPolitikasiAyarlardaAcilir() {
+        SettingsActivity st = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        st.findViewById(R.id.btn_privacy).performClick();
+        AlertDialog d = (AlertDialog) ShadowDialog.getLatestDialog();
+        assertTrue(d.isShowing());
+        String text = st.getString(R.string.privacy_text);
+        assertTrue(text.contains("Overpass"));
+        assertTrue(text.contains("reklam"));
+    }
+
+    /** Kenardan kenara: sistem çubukları kadar iç boşluk verilir, düğmeler çubukların altında kalmaz. */
+    @Test
+    public void ekranKenarlarindaSistemCubuklariKadarBoslukBirakilir() {
+        MainActivity a = start();
+        View root = a.findViewById(R.id.main_root);
+        android.view.WindowInsets in = new android.view.WindowInsets.Builder()
+                .setInsets(android.view.WindowInsets.Type.systemBars(), android.graphics.Insets.of(0, 60, 0, 90))
+                .build();
+        root.dispatchApplyWindowInsets(in);
+        assertEquals(60, root.getPaddingTop());
+        assertEquals(90, root.getPaddingBottom());
     }
 
     static <T> T last(List<T> l) { return l.get(l.size() - 1); }

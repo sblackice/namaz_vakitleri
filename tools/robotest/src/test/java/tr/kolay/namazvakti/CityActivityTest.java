@@ -98,8 +98,15 @@ public class CityActivityTest {
     public void konumIzniYoksaIzinIstenir() {
         CityActivity a = Robolectric.buildActivity(CityActivity.class).setup().get();
         a.findViewById(R.id.btn_find_me).performClick();
+        // Google Play kuralı: izin penceresinden ÖNCE konumun neden kullanıldığı anlatılır.
+        assertTrue("bilgilendirme olmadan izin istenmemeli", shadowOf(a).getLastRequestedPermission() == null);
+        android.app.AlertDialog info = (android.app.AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        assertTrue(info.isShowing());
+        info.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick();
+        ShadowLooper.idleMainLooper();
         String[] asked = shadowOf(a).getLastRequestedPermission().requestedPermissions;
         assertEquals(Manifest.permission.ACCESS_COARSE_LOCATION, asked[0]);
+        assertEquals("vakitler için yalnızca yaklaşık konum istenir", 1, asked.length);
         a.onRequestPermissionsResult(7, asked, new int[] {-1, -1});
         String status = ((android.widget.TextView) a.findViewById(R.id.city_status)).getText().toString();
         assertTrue(status, status.contains("izni verilmedi"));
@@ -164,5 +171,28 @@ public class CityActivityTest {
         for (int i = 0; i < count.length; i++) assertTrue(Cities.NAMES[i], count[i] >= 3);
         assertEquals(39, count[Cities.indexOf("İstanbul")]);
         assertEquals(25, count[Cities.indexOf("Ankara")]);
+    }
+
+    @Test
+    public void konumBilgilendirmesindeVazgecilirseIzinIstenmez() {
+        CityActivity a = Robolectric.buildActivity(CityActivity.class).setup().get();
+        a.findViewById(R.id.btn_find_me).performClick();
+        android.app.AlertDialog info = (android.app.AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        info.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).performClick();
+        ShadowLooper.idleMainLooper();
+        assertTrue(shadowOf(a).getLastRequestedPermission() == null);
+        String status = ((android.widget.TextView) a.findViewById(R.id.city_status)).getText().toString();
+        assertTrue(status, status.contains("Konum kullanılmadı"));
+    }
+
+    /** İlçe listesi açıkken geri: il listesine döner (Android 13+ geri hareketi kaydı). */
+    @Test
+    public void ilceListesindeGeriIlListesineDoner() {
+        CityActivity a = Robolectric.buildActivity(CityActivity.class).setup().get();
+        a.tap(0); // ilk ile dokun: ilçeleri açılır
+        a.back();
+        assertTrue("il listesine dönmeli, kapanmamalı", !a.isFinishing());
+        a.back();
+        assertTrue(a.isFinishing());
     }
 }

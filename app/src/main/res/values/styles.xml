@@ -5,12 +5,14 @@
 
     <!-- 0: Krem üzerine Turkuaz (ilk tema, varsayılan) -->
     <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:colorPrimary">@color/accent</item>
         <item name="android:colorPrimaryDark">@color/accent_dark</item>
         <item name="android:colorAccent">@color/accent</item>
-        <item name="android:statusBarColor">@color/accent_dark</item>
-        <item name="android:navigationBarColor">@color/accent_dark</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:textColorPrimary">@color/text_main</item>
         <item name="colBg">@color/bg</item>
         <item name="colSurface">@color/surface</item>
@@ -38,12 +40,14 @@
 
     <!-- 1: Beyaz üzerine Kırmızı -->
     <style name="Tema.KirmiziBeyaz" parent="AppTheme">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowBackground">#FFFFFF</item>
         <item name="android:colorPrimary">#C62828</item>
         <item name="android:colorPrimaryDark">#8E1B1B</item>
         <item name="android:colorAccent">#C62828</item>
-        <item name="android:statusBarColor">#8E1B1B</item>
-        <item name="android:navigationBarColor">#8E1B1B</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="colBg">#FFFFFF</item>
         <item name="colSurface">#FFFFFF</item>
         <item name="colBorder">#D9C4C4</item>
@@ -63,12 +67,14 @@
 
     <!-- 2: Pudra üzerine Yeşil -->
     <style name="Tema.YesilPudra" parent="AppTheme">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowBackground">#F7E6E2</item>
         <item name="android:colorPrimary">#2E7D32</item>
         <item name="android:colorPrimaryDark">#1B5E20</item>
         <item name="android:colorAccent">#2E7D32</item>
-        <item name="android:statusBarColor">#1B5E20</item>
-        <item name="android:navigationBarColor">#1B5E20</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="colBg">#F7E6E2</item>
         <item name="colSurface">#FFF8F6</item>
         <item name="colBorder">#D8BDB7</item>
@@ -87,12 +93,14 @@
 
     <!-- 3: Pudra üzerine Turkuaz -->
     <style name="Tema.TurkuazPudra" parent="AppTheme">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowBackground">#F7E6E2</item>
         <item name="android:colorPrimary">#0F8C8F</item>
         <item name="android:colorPrimaryDark">#0A6E71</item>
         <item name="android:colorAccent">#0F8C8F</item>
-        <item name="android:statusBarColor">#0A6E71</item>
-        <item name="android:navigationBarColor">#0A6E71</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="colBg">#F7E6E2</item>
         <item name="colSurface">#FFF8F6</item>
         <item name="colBorder">#D8BDB7</item>
@@ -111,12 +119,14 @@
 
     <!-- 4: Siyah üzerine Beyaz (koyu tema) -->
     <style name="Tema.BeyazSiyah" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowBackground">#000000</item>
         <item name="android:colorPrimary">#FFFFFF</item>
         <item name="android:colorPrimaryDark">#000000</item>
         <item name="android:colorAccent">#FFFFFF</item>
-        <item name="android:statusBarColor">#000000</item>
-        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:textColorPrimary">#FFFFFF</item>
         <item name="colBg">#000000</item>
         <item name="colSurface">#141414</item>
@@ -144,9 +154,11 @@
 
     <!-- 5: Siyah üzerine Kırmızı (koyu tema) -->
     <style name="Tema.KirmiziSiyah" parent="Tema.BeyazSiyah">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
         <item name="android:colorPrimary">#C62828</item>
         <item name="android:colorAccent">#FF5C5C</item>
-        <item name="android:statusBarColor">#4A0E0E</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="colBorder">#7A3A3A</item>
         <item name="colTextPast">#C4C4C4</item>
         <item name="colAccent">#C62828</item>
@@ -163,12 +175,14 @@
 
     <!-- 6: Koyu Yeşil üzerine Altın (koyu tema, varsayılan) -->
     <style name="Tema.KoyuYesil" parent="Tema.BeyazSiyah">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowBackground">#0A2619</item>
         <item name="android:colorPrimary">#1B6B45</item>
         <item name="android:colorPrimaryDark">#061A11</item>
         <item name="android:colorAccent">#E4B852</item>
-        <item name="android:statusBarColor">#061A11</item>
-        <item name="android:navigationBarColor">#061A11</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:textColorPrimary">#F6F2E6</item>
         <item name="colBg">#0A2619</item>
         <item name="colSurface">#123828</item>

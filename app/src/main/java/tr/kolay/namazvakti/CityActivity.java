@@ -60,6 +60,7 @@ public class CityActivity extends Activity {
         Tema.uygula(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_city);
+        Ui.edgeToEdge(this);
         Ui.header(findViewById(R.id.city_page), "Kolay Namaz Vakti", getString(R.string.city_title));
         status = (TextView) findViewById(R.id.city_status);
         lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
@@ -150,6 +151,7 @@ public class CityActivity extends Activity {
         if (r[1] < 0 && !listingIlce) {
             // İle dokunuldu: ilçeleri aç.
             openIl = r[0];
+            updateBackCallback();
             search.setText("");
             filter("");
             ((ListView) findViewById(R.id.city_list)).setSelection(0);
@@ -169,6 +171,30 @@ public class CityActivity extends Activity {
             filter("");
         } else {
             finish();
+        }
+        updateBackCallback();
+    }
+
+    /** Android 13+: geri hareketi (Android 16'da onBackPressed çağrılmaz). İlçe listesi açıksa il listesine döner. */
+    private Object backCallback;
+    private boolean backRegistered;
+
+    void updateBackCallback() {
+        if (android.os.Build.VERSION.SDK_INT < 33) return;
+        if (backCallback == null) {
+            backCallback = new android.window.OnBackInvokedCallback() {
+                @Override public void onBackInvoked() { back(); }
+            };
+        }
+        android.window.OnBackInvokedCallback cb = (android.window.OnBackInvokedCallback) backCallback;
+        boolean need = openIl >= 0;
+        if (need && !backRegistered) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb);
+            backRegistered = true;
+        } else if (!need && backRegistered) {
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(cb);
+            backRegistered = false;
         }
     }
 
@@ -224,8 +250,20 @@ public class CityActivity extends Activity {
 
     void findMe() {
         if (!hasLocationPermission()) {
-            requestPermissions(new String[] {Manifest.permission.ACCESS_COARSE_LOCATION,
-                    Manifest.permission.ACCESS_FINE_LOCATION}, REQ_LOCATION);
+            // Namaz vakitleri için yaklaşık konum yeterlidir; hassas konum istenmez.
+            Ui.locationDisclosure(this, "Namaz vakitlerini ve Kıble yönünü bulunduğunuz yere göre "
+                    + "hesaplamak için yaklaşık konumunuz kullanılır. Otomatik konumu açarsanız uygulama "
+                    + "her açıldığında (yalnızca ekrandayken) konumunuza bakar; arka planda konum okunmaz.",
+                    new Runnable() {
+                        @Override public void run() {
+                            requestPermissions(new String[] {Manifest.permission.ACCESS_COARSE_LOCATION},
+                                    REQ_LOCATION);
+                        }
+                    }, new Runnable() {
+                        @Override public void run() {
+                            status.setText("Konum kullanılmadı. Listeden şehrinizi seçebilirsiniz.");
+                        }
+                    });
             return;
         }
         status.setText("Konumunuz aranıyor, lütfen bekleyin…");

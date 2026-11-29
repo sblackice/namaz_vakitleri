@@ -70,6 +70,7 @@ public class MainActivity extends Activity {
         Tema.uygula(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        Ui.edgeToEdge(this);
         appliedScale = Prefs.textScale(this);
         appliedTheme = Tema.secili(this);
         content = (FrameLayout) findViewById(R.id.content);
@@ -151,6 +152,7 @@ public class MainActivity extends Activity {
         menuPanel.setTranslationY(Ui.dp(this, 320));
         menuPanel.setAlpha(0f);
         menuPanel.animate().translationY(0).alpha(1f).setDuration(220).start();
+        updateBackCallback();
     }
 
     void closeMenu() {
@@ -158,6 +160,7 @@ public class MainActivity extends Activity {
         menuPanel.animate().cancel();
         menuOverlay.setVisibility(View.GONE);
         styleTab(tabs[TAB_COUNT], current >= TAB_COUNT);
+        updateBackCallback();
     }
 
     @Override
@@ -209,6 +212,7 @@ public class MainActivity extends Activity {
         for (int i = 0; i < TAB_COUNT; i++) styleTab(tabs[i], i == idx);
         styleTab(tabs[TAB_COUNT], idx >= TAB_COUNT || menuOpen());
         if (resumed) next.onShow();
+        updateBackCallback();
     }
 
     int currentTab() { return current; }
@@ -302,14 +306,50 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
+        if (!handleBack()) super.onBackPressed();
+    }
+
+    /** Geri: önce menüyü kapatır, sonra Ana Sayfa'ya döner. Yapacak bir şey yoksa false. */
+    boolean handleBack() {
         if (menuOpen()) {
             closeMenu();
-        } else if (current != HOME) {
+            return true;
+        }
+        if (current != HOME) {
             select(HOME);
-        } else {
-            super.onBackPressed();
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Android 13 ve sonrası için geri hareketi (Android 16'da onBackPressed artık çağrılmaz).
+     * Geri ile yapılacak bir şey varken (menü açık veya Ana Sayfa dışında) kaydedilir; yoksa
+     * kaldırılır ve sistem uygulamayı normal şekilde arka plana alır.
+     */
+    private Object backCallback;
+    private boolean backRegistered;
+
+    void updateBackCallback() {
+        if (android.os.Build.VERSION.SDK_INT < 33 || current < 0 || menuOverlay == null) return;
+        boolean need = menuOpen() || current != HOME;
+        android.window.OnBackInvokedDispatcher d = getOnBackInvokedDispatcher();
+        if (backCallback == null) {
+            backCallback = new android.window.OnBackInvokedCallback() {
+                @Override public void onBackInvoked() { handleBack(); }
+            };
+        }
+        android.window.OnBackInvokedCallback cb = (android.window.OnBackInvokedCallback) backCallback;
+        if (need && !backRegistered) {
+            d.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb);
+            backRegistered = true;
+        } else if (!need && backRegistered) {
+            d.unregisterOnBackInvokedCallback(cb);
+            backRegistered = false;
         }
     }
+
+    boolean backCallbackRegistered() { return backRegistered; }
 
     /** Dinamik olarak eklenen satırların yazılarını da seçili boyuta büyütür. */
     void scale(ViewGroup v) { Ui.scaleText(v, appliedScale); }

@@ -50,6 +50,13 @@
             android:layout_marginTop="12dp"
             android:text="@string/btn_back" />
 
+        <Button
+            android:id="@+id/btn_privacy"
+            style="@style/OffButton"
+            android:layout_width="match_parent"
+            android:layout_marginTop="12dp"
+            android:text="Gizlilik Politikası" />
+
         <TextView
             android:id="@+id/settings_version"
             style="@style/Note"

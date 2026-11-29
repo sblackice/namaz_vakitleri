@@ -18,6 +18,7 @@ public class SettingsActivity extends Activity {
         Tema.uygula(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
+        Ui.edgeToEdge(this);
         Ui.header(findViewById(R.id.settings_page), "Kolay Namaz Vakti", "Diğer Ayarlar");
         scaleBtn = (Button) findViewById(R.id.btn_scale);
         scaleBtn.setOnClickListener(new View.OnClickListener() {
@@ -52,6 +53,9 @@ public class SettingsActivity extends Activity {
             box.addView(row);
         }
         ((TextView) findViewById(R.id.settings_version)).setText(Ui.versionText(this));
+        findViewById(R.id.btn_privacy).setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { Ui.privacyDialog(SettingsActivity.this); }
+        });
         Ui.scaleText(findViewById(R.id.settings_root), Prefs.textScale(this));
         show();
     }

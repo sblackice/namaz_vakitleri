@@ -11,6 +11,107 @@ import android.widget.TextView;
 final class Ui {
     private Ui() {}
 
+    /**
+     * Kenardan kenara görünüm (Android 15 ve 16'da zorunlu): pencere durum çubuğunun ve alttaki
+     * gezinme çubuğunun arkasına uzanır; içerik, o çubuklar (ve açık klavye) kadar içeri itilir,
+     * böylece hiçbir düğme çubukların altında kalmaz. Her Android sürümünde aynı davranır.
+     */
+    @SuppressWarnings("deprecation")
+    static void edgeToEdge(android.app.Activity a) {
+        android.view.Window w = a.getWindow();
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            w.setDecorFitsSystemWindows(false);
+        } else {
+            w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        }
+        ViewGroup content = (ViewGroup) a.findViewById(android.R.id.content);
+        if (content == null || content.getChildCount() == 0) return;
+        final View root = content.getChildAt(0);
+        final int l0 = root.getPaddingLeft(), t0 = root.getPaddingTop(),
+                r0 = root.getPaddingRight(), b0 = root.getPaddingBottom();
+        root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override public android.view.WindowInsets onApplyWindowInsets(View v,
+                    android.view.WindowInsets in) {
+                int[] p = insets(in);
+                v.setPadding(l0 + p[0], t0 + p[1], r0 + p[2], b0 + p[3]);
+                return in;
+            }
+        });
+        root.requestApplyInsets();
+    }
+
+    /** Sistem çubukları, ekran çentiği ve klavye paylarının en büyüğü: sol, üst, sağ, alt. */
+    @SuppressWarnings("deprecation")
+    static int[] insets(android.view.WindowInsets in) {
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            android.graphics.Insets i = in.getInsets(android.view.WindowInsets.Type.systemBars()
+                    | android.view.WindowInsets.Type.displayCutout()
+                    | android.view.WindowInsets.Type.ime());
+            return new int[] {i.left, i.top, i.right, i.bottom};
+        }
+        return new int[] {in.getSystemWindowInsetLeft(), in.getSystemWindowInsetTop(),
+                in.getSystemWindowInsetRight(), in.getSystemWindowInsetBottom()};
+    }
+
+    /**
+     * Google Play kuralı: konum izni istenmeden ÖNCE, konumun neden ve nasıl kullanılacağı
+     * açıkça söylenir. "Devam" denirse izin penceresi açılır; "Vazgeç" denirse istenmez.
+     */
+    static android.app.AlertDialog locationDisclosure(Context c, String why,
+            final Runnable onContinue, final Runnable onCancel) {
+        android.app.AlertDialog d = new android.app.AlertDialog.Builder(c)
+                .setTitle("Konum bilgisi")
+                .setMessage(why + "\n\nKonumunuz telefonunuzda işlenir; hesap, reklam veya takip için "
+                        + "kullanılmaz ve saklanıp başkasıyla paylaşılmaz. Ayrıntılar: Gizlilik Politikası.")
+                .setPositiveButton("Devam", new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface di, int w) {
+                        onContinue.run();
+                    }
+                })
+                .setNegativeButton("Vazgeç", new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface di, int w) {
+                        if (onCancel != null) onCancel.run();
+                    }
+                })
+                .create();
+        d.show();
+        return d;
+    }
+
+    /** Gizlilik politikasının internet adresi (depodaki docs/GIZLILIK.md). */
+    static final String GIZLILIK_URL =
+            "https://github.com/sblackice/namaz_vakitleri/blob/claude/wizardly-cray-z8tcp1/docs/GIZLILIK.md";
+
+    /** Gizlilik politikası: metin uygulamanın içinde gösterilir; tam metin için bağlantı açılabilir. */
+    static android.app.AlertDialog privacyDialog(final Context c) {
+        android.widget.ScrollView sv = new android.widget.ScrollView(c);
+        TextView t = new TextView(c);
+        float d = c.getResources().getDisplayMetrics().density;
+        int pad = Math.round(20 * d);
+        t.setPadding(pad, Math.round(8 * d), pad, pad);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+        t.setText(c.getString(R.string.privacy_text));
+        sv.addView(t);
+        android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(c)
+                .setTitle("Gizlilik Politikası")
+                .setView(sv)
+                .setPositiveButton("Tamam", null)
+                .setNeutralButton("İnternette aç", new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface di, int w) {
+                        try {
+                            c.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                                    android.net.Uri.parse(GIZLILIK_URL)));
+                        } catch (RuntimeException ignored) {
+                            // tarayıcı yoksa yapılacak bir şey yok; metin zaten gösterildi
+                        }
+                    }
+                })
+                .create();
+        dlg.show();
+        return dlg;
+    }
+
     /** Uygulamanın sürümü, ör. "Sürüm 2.7". */
     static String versionText(android.content.Context c) {
         try {
