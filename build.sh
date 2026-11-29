@@ -7,7 +7,9 @@ cd "$(dirname "$0")"
 : "${ANDROID_JAR:?ANDROID_JAR değişkenine android.jar yolunu verin}"
 OUT=build
 APP=app/src/main
-NAME=KolayNamazVakti
+# Dosya adında sürüm yazar: KolayNamazVakti-2.7.apk (sürüm AndroidManifest.xml içindeki versionName'dir).
+VERSION=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' "$APP/AndroidManifest.xml" | head -1)
+NAME=KolayNamazVakti-$VERSION
 rm -rf "$OUT" && mkdir -p "$OUT/gen" "$OUT/classes"
 
 echo "1/5 Kaynaklar (aapt)"
@@ -42,4 +44,8 @@ fi
 apksigner sign --ks "$KS" --ks-pass "pass:${KS_PASS:-kolaynamaz}" --ks-key-alias kolay \
   --out "$OUT/$NAME.apk" "$OUT/aligned.apk"
 apksigner verify "$OUT/$NAME.apk"
-echo "Hazır: $OUT/$NAME.apk"
+# dist/ klasöründe yalnızca son sürüm durur (eski sürüm dosyaları silinir).
+mkdir -p dist
+rm -f dist/KolayNamazVakti*.apk
+cp "$OUT/$NAME.apk" dist/
+echo "Hazır: $OUT/$NAME.apk (dist/$NAME.apk olarak da kopyalandı)"

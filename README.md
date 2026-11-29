@@ -9,6 +9,13 @@ Reklam ve takip yoktur. İnternet yalnızca **Menü → En Yakın Cami** sayfas�
 <img src="docs/ekran-goruntuleri/11-menu.png" width="200"> <img src="docs/ekran-goruntuleri/12-zikirmatik.png" width="200"> <img src="docs/ekran-goruntuleri/13-esmaul-husna.png" width="200"> <img src="docs/ekran-goruntuleri/13b-esmaul-husna-detay.png" width="200"> <img src="docs/ekran-goruntuleri/16-en-yakin-cami.png" width="200">
 <img src="docs/ekran-goruntuleri/14-renk-temasi.png" width="200"> <img src="docs/ekran-goruntuleri/15a-tema-beyaz-kirmizi.png" width="200"> <img src="docs/ekran-goruntuleri/15b-tema-pudra-yesil.png" width="200"> <img src="docs/ekran-goruntuleri/15d-tema-siyah-beyaz.png" width="200"> <img src="docs/ekran-goruntuleri/15e-tema-siyah-kirmizi.png" width="200">
 
+## 2.7 sürümünde neler değişti?
+
+- **Kurulum dosyasının adında sürüm yazar:** `KolayNamazVakti-2.7.apk`. Her güncellemede ad kendiliğinden değişir
+  (ör. bir sonraki `KolayNamazVakti-2.8.apk`). `dist/` klasöründe yalnızca en son sürüm durur.
+- **Uygulamanın içinde de sürüm yazar:** alttaki **Menü** panelinin en altında ve **Diğer Ayarlar** sayfasının en altında ("Sürüm 2.7").
+- 2.6 ile aynı imza anahtarı: 2.6'nın üzerine doğrudan kurulur.
+
 ## 2.6 sürümünde neler değişti?
 
 - **Zikirmatik:**
@@ -119,8 +126,8 @@ Bu sürüm, 2.3 (ilçeler, hazır ezan sesleri, Menü) ile ayrı bir dalda geli�
 
 ## Telefona kurulum (adım adım)
 
-1. Telefonunuzdan bu sayfadaki **`dist/KolayNamazVakti.apk`** dosyasına dokunun, sonra **İndir** (Download) düğmesine basın.
-2. İndirme bitince bildirime veya **Dosyalarım → İndirilenler** içindeki `KolayNamazVakti.apk` dosyasına dokunun.
+1. Telefonunuzdan bu sayfadaki **`dist`** klasörüne, oradaki **`KolayNamazVakti-<sürüm>.apk`** dosyasına (ör. `KolayNamazVakti-2.7.apk`) dokunun, sonra **İndir** (Download) düğmesine basın.
+2. İndirme bitince bildirime veya **Dosyalarım → İndirilenler** içindeki `KolayNamazVakti-<sürüm>.apk` dosyasına dokunun.
 3. Telefon "Bilinmeyen uygulamalar" uyarısı verirse **Ayarlar**'a dokunun, **"Bu kaynağa izin ver"** seçeneğini açın, geri dönün.
 4. **Yükle**'ye basın. Google Play Protect uyarı verirse **"Yine de yükle"** deyin (uygulama Google Play'den gelmediği için bu uyarı normaldir).
 5. Uygulamayı açın, şehrinizi seçin. Bildirim izni sorulursa **İzin ver** deyin.
@@ -140,7 +147,7 @@ Bu sürüm, 2.3 (ilçeler, hazır ezan sesleri, Menü) ile ayrı bir dalda geli�
 **Gereken:** Android 7.0 veya daha yeni bir telefon.
 
 APK dosyasının SHA-256 özeti (dosyanın bozulmadığını kontrol etmek isteyenler için):
-`2c54627879cceeffcd90c978bdb2607ff7000bf6023c65114534a21ecb739b46`
+`8d4cdfb3ad5318bdf4873af385bd2fb10ce1dafa8f08edf2b8088adfdbe95d5d`
 
 ## Neler var?
 
@@ -221,9 +228,9 @@ Telefonunuzda bir ezan ses dosyası (ör. MP3) varsa:
 # Araçlar (Ubuntu 24.04): sudo apt install aapt dalvik-exchange zipalign apksigner default-jdk
 # android.jar yerine Robolectric'in Android 14 çerçeve jar'ı da kullanılabilir (Maven Central):
 #   https://repo1.maven.org/maven2/org/robolectric/android-all/14-robolectric-10818077/
-ANDROID_JAR=/yol/android-all-14-robolectric-10818077.jar ./build.sh     # → build/KolayNamazVakti.apk
+ANDROID_JAR=/yol/android-all-14-robolectric-10818077.jar ./build.sh     # → build/KolayNamazVakti-<sürüm>.apk ve dist/ klasörüne kopyası
 
-# Otomatik testler (telefon gerekmez, Robolectric ile; 91 test, ekran görüntülerini de üretir):
+# Otomatik testler (telefon gerekmez, Robolectric ile; 92 test, ekran görüntülerini de üretir):
 ANDROID_JAR=... AXT_SHIM_JAR=... ./test.sh
 # Esmâ-ül Hüsnâ yazı tipi: npm @expo-google-fonts/aref-ruqaa 0.4.1 → assets/fonts (SIL OFL 1.1)
 ```

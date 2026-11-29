@@ -11,6 +11,15 @@ import android.widget.TextView;
 final class Ui {
     private Ui() {}
 
+    /** Uygulamanın sürümü, ör. "Sürüm 2.7". */
+    static String versionText(android.content.Context c) {
+        try {
+            return "Sürüm " + c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     /** Seçili renk temasındaki bir rengi okur (ör. R.attr.colAccent). */
     static int color(Context c, int attr) {
         TypedValue tv = new TypedValue();

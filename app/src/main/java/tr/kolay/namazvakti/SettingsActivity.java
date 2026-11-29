@@ -51,6 +51,7 @@ public class SettingsActivity extends Activity {
             });
             box.addView(row);
         }
+        ((TextView) findViewById(R.id.settings_version)).setText(Ui.versionText(this));
         Ui.scaleText(findViewById(R.id.settings_root), Prefs.textScale(this));
         show();
     }

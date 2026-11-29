@@ -133,6 +133,7 @@ public class MainActivity extends Activity {
             });
             items.addView(item);
         }
+        ((TextView) findViewById(R.id.menu_version)).setText(Ui.versionText(this));
         Ui.scaleText(menuPanel, appliedScale);
     }
 

@@ -120,6 +120,16 @@ public class MenuTest {
         assertFalse(a.findViewById(R.id.tab_menu).isSelected());
     }
 
+    @Test
+    public void surumMenudeVeAyarlardaYazar() {
+        MainActivity a = start();
+        a.findViewById(R.id.tab_menu).performClick();
+        String m = ((TextView) a.findViewById(R.id.menu_version)).getText().toString();
+        assertTrue(m, m.matches("Sürüm \\d+\\.\\d+"));
+        SettingsActivity st = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        assertEquals(m, ((TextView) st.findViewById(R.id.settings_version)).getText().toString());
+    }
+
     // ---- Zikirmatik ----
 
     @Test
