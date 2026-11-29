@@ -28,7 +28,7 @@
     <string name="tema_intro">Uygulamanın renklerini seçin. Dokunduğunuz tema hemen uygulanır.</string>
 
     <!-- Zikirmatik -->
-    <string name="zikir_intro">Ortadaki büyük düğmeye her dokunuşta sayı bir artar.</string>
+    <string name="zikir_intro">Dokundukça sayı artar. Hedefte sayaç durur ve telefon titrer.</string>
     <string name="zikir_reset">↺ Sıfırla</string>
     <string name="zikir_target">Hedef</string>
 

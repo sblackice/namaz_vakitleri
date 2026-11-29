@@ -11,13 +11,18 @@ import android.view.View;
 /**
  * Zikirmatik kadranı ve ortadaki büyük düğme.
  * - Ortada yuvarlak, büyük bir düğme: içinde o anki zikir sayısı yazar. Dokununca sayı artar.
- * - Düğmenin sol alt tarafından başlayıp üstünden geçerek sağ alta inen bir kadran (gösterge).
- *   Başında "0", sonunda hedeflenen zikir sayısı yazar. Zikir çektikçe renkli kısım hedefe
- *   doğru ilerler.
+ * - Düğmenin SAĞ alt tarafından başlayıp üstünden geçerek SOL alta inen bir kadran (gösterge).
+ *   Sağ başında "0", sol sonunda hedeflenen zikir sayısı yazar. Zikir çektikçe renkli kısım
+ *   sağdan sola, hedefe doğru ilerler.
+ * - Hedefe gelince kadran tam dolu kalır ve sayaç durur (bkz. ZikirPage). Devam onayı verilirse
+ *   kadran yeni bir tur için yeniden boşalır; ortada toplam sayı ve kaçıncı tur olduğu yazar.
  */
 public class ZikirView extends View {
-    /** Kadranın başladığı açı (saat 7 yönü) ve taradığı açı (saat yönünde, üstten geçerek). */
-    static final float START = 150f, SWEEP = 240f;
+    /**
+     * Kadranın başladığı açı (saat 5 yönü, sağ alt) ve taradığı açı. Eksi değer: saatin tersi
+     * yönünde, yani sağdan başlayıp üstten geçerek sola doğru dolar.
+     */
+    static final float START = 30f, SWEEP = -240f;
 
     private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint progress = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -27,7 +32,7 @@ public class ZikirView extends View {
     private final RectF rect = new RectF();
     private final float density;
     private int count, target = 33;
-    private boolean pressed;
+    private boolean pressed, locked;
     private float cx, cy, radius, buttonR;
 
     public ZikirView(Context c, AttributeSet a) {
@@ -45,18 +50,27 @@ public class ZikirView extends View {
         setFocusable(true);
     }
 
-    void set(int count, int target) {
+    void set(int count, int target, boolean locked) {
         this.count = count;
         this.target = Math.max(1, target);
-        setContentDescription("Zikir düğmesi. Sayı " + count + ", hedef " + this.target
-                + ". Saymak için dokunun.");
+        this.locked = locked;
+        setContentDescription(locked
+                ? "Zikir düğmesi. Hedefe ulaşıldı: " + count + ". Devam etmek için dokunun."
+                : "Zikir düğmesi. Sayı " + count + ", hedef " + this.target + ". Saymak için dokunun.");
         invalidate();
     }
 
-    /** Kadranın dolu kısmı (0..1). */
-    float fraction() { return Math.min(1f, count / (float) target); }
+    /** Kadranın dolu kısmı (0..1): bu turda hedefe ne kadar yaklaşıldı. Kilitliyken tam dolu. */
+    float fraction() {
+        if (locked) return 1f;
+        return (count % target) / (float) target;
+    }
 
-    boolean done() { return count >= target; }
+    /** Hedefe ulaşıldı ve sayaç devam onayı bekliyor. */
+    boolean done() { return locked; }
+
+    /** Kaçıncı tur (1'den başlar). */
+    int round() { return locked ? count / target : count / target + 1; }
 
     @Override
     protected void onMeasure(int w, int h) {
@@ -112,7 +126,7 @@ public class ZikirView extends View {
         rect.set(cx - arcR, cy - arcR, cx + arcR, cy + arcR);
         progress.setStrokeWidth(stroke);
         progress.setColor(color(done() ? R.attr.colAccentDark : R.attr.colAccent));
-        if (f > 0) c.drawArc(rect, START, Math.max(0.5f, SWEEP * f), false, progress);
+        if (f > 0) c.drawArc(rect, START, SWEEP * Math.max(0.002f, f), false, progress);
         // İlerleme ucundaki yuvarlak işaret
         double ea = Math.toRadians(START + SWEEP * f);
         float kx = cx + (float) Math.cos(ea) * arcR, ky = cy + (float) Math.sin(ea) * arcR;
@@ -147,7 +161,8 @@ public class ZikirView extends View {
         }
         c.drawText(num, cx, cy + size * 0.30f, text);
         text.setTextSize(Math.max(14 * density, buttonR * 0.14f));
-        c.drawText(done() ? "Hedef tamam ✓" : "Dokunun", cx, cy + size * 0.30f + buttonR * 0.34f, text);
+        String alt = done() ? "Hedef tamam ✓" : round() > 1 ? round() + ". tur" : "Dokunun";
+        c.drawText(alt, cx, cy + size * 0.30f + buttonR * 0.34f, text);
     }
 
     private void labelAt(Canvas c, String s, float angle, float r) {

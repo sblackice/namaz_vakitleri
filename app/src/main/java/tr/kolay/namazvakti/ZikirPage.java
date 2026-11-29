@@ -19,7 +19,11 @@ import android.widget.TextView;
 
 /**
  * Zikirmatik. Ortadaki büyük düğmeye her dokunuşta sayı bir artar; sayı ve hedef telefonda
- * saklanır (uygulama kapansa da kaybolmaz). Hedefe ulaşınca telefon uzun titrer.
+ * saklanır (uygulama kapansa da kaybolmaz).
+ *
+ * Hedefe ulaşınca (ve hedefin her katında: 33, 66, 99 …) sayaç DURUR, telefon titrer ve
+ * "Devam edilsin mi?" diye sorulur. Onay verilirse sayma kaldığı yerden sürer ve kadran yeni
+ * tur için boşalır. Onay verilmezse sayaç durmaya devam eder; düğmeye dokununca soru yeniden çıkar.
  */
 final class ZikirPage extends Page {
     private final ZikirView dial;
@@ -58,34 +62,74 @@ final class ZikirPage extends Page {
 
     void show() {
         int n = Prefs.zikirCount(activity), t = Prefs.zikirTarget(activity);
-        dial.set(n, t);
+        dial.set(n, t, locked());
         targetText.setText(String.valueOf(t));
     }
 
+    /** Sayaç hedefte (veya hedefin bir katında) durmuş ve devam onayı bekliyor mu? */
+    boolean locked() {
+        int n = Prefs.zikirCount(activity), t = Prefs.zikirTarget(activity);
+        return n > 0 && n % t == 0 && Prefs.zikirOnay(activity) != n;
+    }
+
     void add(int delta) {
+        if (delta > 0 && locked()) {
+            // Hedefte durdu: saymadan önce devam onayı istenir.
+            askContinue();
+            return;
+        }
         int before = Prefs.zikirCount(activity);
         int after = Math.max(0, before + delta);
         Prefs.setZikirCount(activity, after);
         show();
         if (delta > 0) {
-            int t = Prefs.zikirTarget(activity);
-            if (before < t && after >= t) {
-                vibrate(600);
+            if (locked()) {
+                vibrateTarget();
+                askContinue();
             } else {
                 dial.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
             }
         }
     }
 
+    /** Hedef titreşimi: iki uzun titreşim (kısa bir dokunuş titreşiminden ayırt edilsin diye). */
+    static final long[] HEDEF_TITRESIM = {0, 500, 200, 500};
+
     @SuppressWarnings("deprecation")
-    private void vibrate(long ms) {
+    private void vibrateTarget() {
         Vibrator v = (Vibrator) activity.getSystemService(Context.VIBRATOR_SERVICE);
         if (v == null || !v.hasVibrator()) return;
         if (Build.VERSION.SDK_INT >= 26) {
-            v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
+            v.vibrate(VibrationEffect.createWaveform(HEDEF_TITRESIM, -1));
         } else {
-            v.vibrate(ms);
+            v.vibrate(HEDEF_TITRESIM, -1);
         }
+    }
+
+    private AlertDialog continueDialog;
+
+    /** "Hedefe ulaştınız. Devam edilsin mi?" penceresi. */
+    AlertDialog askContinue() {
+        if (continueDialog != null && continueDialog.isShowing()) return continueDialog;
+        final int n = Prefs.zikirCount(activity);
+        int t = Prefs.zikirTarget(activity);
+        String msg = n == t
+                ? "Hedeflediğiniz " + t + " zikre ulaştınız. Saymaya devam edilsin mi?"
+                : "Hedefin " + (n / t) + " katına (" + n + ") ulaştınız. Saymaya devam edilsin mi?";
+        continueDialog = new AlertDialog.Builder(activity)
+                .setTitle("Hedefe ulaşıldı ✓")
+                .setMessage(msg)
+                .setPositiveButton("Evet, devam et", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface di, int w) {
+                        Prefs.setZikirOnay(activity, n);
+                        show();
+                    }
+                })
+                .setNegativeButton("Hayır, dur", null)
+                .create();
+        continueDialog.show();
+        bigButtons(continueDialog);
+        return continueDialog;
     }
 
     AlertDialog askReset() {
@@ -95,6 +139,7 @@ final class ZikirPage extends Page {
                 .setPositiveButton("Evet, sıfırla", new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface di, int w) {
                         Prefs.setZikirCount(activity, 0);
+                        Prefs.setZikirOnay(activity, -1);
                         show();
                     }
                 })

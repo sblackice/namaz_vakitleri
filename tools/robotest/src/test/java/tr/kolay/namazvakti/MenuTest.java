@@ -123,7 +123,7 @@ public class MenuTest {
     // ---- Zikirmatik ----
 
     @Test
-    public void zikirmatikSayarHedefeUlasincaTitrerVeSifirlanir() throws Exception {
+    public void zikirmatikHedefteDururTitrerOnaylaDevamEder() throws Exception {
         MainActivity a = openPage(R.id.menu_zikir, MainActivity.ZIKIR);
         ZikirPage page = (ZikirPage) a.page(MainActivity.ZIKIR);
         ZikirView dial = (ZikirView) a.findViewById(R.id.zikir_view);
@@ -151,11 +151,45 @@ public class MenuTest {
         dial.performClick();
         dial.performClick();
         assertFalse(shadowOf(v).isVibrating());
+        assertEquals("kadran 4/5 dolu", 0.8f, dial.fraction(), 0.001f);
         dial.performClick(); // 5. zikir: hedef
         assertEquals(5, Prefs.zikirCount(app));
         assertTrue("hedefe ulaşınca titremeli", shadowOf(v).isVibrating());
         assertTrue(dial.done());
         assertEquals(1f, dial.fraction(), 0.001f);
+
+        // Hedefte sayaç durur ve devam onayı sorulur.
+        AlertDialog ask = (AlertDialog) ShadowDialog.getLatestDialog();
+        assertTrue(ask.isShowing());
+        assertEquals("Evet, devam et", ask.getButton(DialogInterface.BUTTON_POSITIVE).getText().toString());
+        TestUtil.screenshot(a, "12b-zikirmatik-hedef");
+        ask.getButton(DialogInterface.BUTTON_NEGATIVE).performClick(); // "Hayır, dur"
+        ShadowLooper.idleMainLooper();
+        dial.performClick();
+        a.findViewById(R.id.zikir_plus).performClick();
+        assertEquals("onay verilmeden sayı artmamalı", 5, Prefs.zikirCount(app));
+        assertTrue(dial.done());
+
+        // Onay verilince devam eder; kadran yeni tur için boşalır.
+        AlertDialog ask2 = (AlertDialog) ShadowDialog.getLatestDialog();
+        assertTrue("dokununca soru yeniden çıkmalı", ask2.isShowing());
+        ask2.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        ShadowLooper.idleMainLooper();
+        assertFalse(dial.done());
+        assertEquals(0f, dial.fraction(), 0.001f);
+        dial.performClick();
+        assertEquals(6, Prefs.zikirCount(app));
+        assertEquals(2, dial.round());
+        assertEquals(0.2f, dial.fraction(), 0.001f);
+        for (int i = 0; i < 4; i++) dial.performClick(); // 10 = hedefin 2 katı: yine durur
+        assertEquals(10, Prefs.zikirCount(app));
+        assertTrue(dial.done());
+        dial.performClick();
+        assertEquals(10, Prefs.zikirCount(app));
+        // Eksiltince kilit kalkar.
+        a.findViewById(R.id.zikir_minus).performClick();
+        assertEquals(9, Prefs.zikirCount(app));
+        assertFalse(dial.done());
 
         // Yerleşim: hedef sağ üstte, − + sol altta, Sıfırla sağ altta, büyük düğme ortada.
         Prefs.setZikirTarget(app, 99);
@@ -181,6 +215,19 @@ public class MenuTest {
         r.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
         ShadowLooper.idleMainLooper();
         assertEquals(0, Prefs.zikirCount(app));
+    }
+
+    /** Kadran sağdan sola dolar: başlangıç sağ altta, saatin tersi yönünde, üstten geçer. */
+    @Test
+    public void zikirKadraniSagdanSolaDolar() {
+        assertEquals(30f, ZikirView.START, 0.001f);   // saat 5 yönü (sağ alt)
+        assertTrue("saatin tersi yönünde", ZikirView.SWEEP < 0);
+        float end = ZikirView.START + ZikirView.SWEEP;  // -210 = saat 7 yönü (sol alt)
+        double ex = Math.cos(Math.toRadians(end)), sx = Math.cos(Math.toRadians(ZikirView.START));
+        assertTrue("başlangıç sağda", sx > 0);
+        assertTrue("bitiş solda", ex < 0);
+        double mid = Math.toRadians(ZikirView.START + ZikirView.SWEEP / 2);
+        assertTrue("yarısı tepede", Math.sin(mid) < -0.99);
     }
 
     private static int[] loc(View v) {

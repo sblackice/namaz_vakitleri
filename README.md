@@ -9,6 +9,20 @@ Reklam ve takip yoktur. İnternet yalnızca **Menü → En Yakın Cami** sayfas�
 <img src="docs/ekran-goruntuleri/11-menu.png" width="200"> <img src="docs/ekran-goruntuleri/12-zikirmatik.png" width="200"> <img src="docs/ekran-goruntuleri/13-esmaul-husna.png" width="200"> <img src="docs/ekran-goruntuleri/13b-esmaul-husna-detay.png" width="200"> <img src="docs/ekran-goruntuleri/16-en-yakin-cami.png" width="200">
 <img src="docs/ekran-goruntuleri/14-renk-temasi.png" width="200"> <img src="docs/ekran-goruntuleri/15a-tema-beyaz-kirmizi.png" width="200"> <img src="docs/ekran-goruntuleri/15b-tema-pudra-yesil.png" width="200"> <img src="docs/ekran-goruntuleri/15d-tema-siyah-beyaz.png" width="200"> <img src="docs/ekran-goruntuleri/15e-tema-siyah-kirmizi.png" width="200">
 
+## 2.6 sürümünde neler değişti?
+
+- **Zikirmatik:**
+  - Kadran artık **sağdan sola** dolar: "0" sağ altta, hedef sayısı sol altta.
+  - Hedefe gelince sayaç **durur**, telefon iki kez uzun **titrer** ve "Saymaya devam edilsin mi?" diye sorar.
+    **"Evet, devam et"** denirse sayma kaldığı yerden sürer; kadran yeni tur için boşalır ve ortada "2. tur" yazar.
+    Hedefin her katında (33, 66, 99 …) yine durup sorar. **"Hayır, dur"** denirse sayaç durmaya devam eder;
+    düğmeye dokununca soru yeniden çıkar. Sıfırla veya − düğmesi kilidi kaldırır.
+
+> **Önemli — imza anahtarı değişti:** Geliştirme ortamı sıfırlandığı için 2.0–2.5'i imzalayan anahtar kayboldu
+> (anahtar güvenlik nedeniyle depoya konmamıştı). 2.6 yeni bir anahtarla imzalandı. Bu yüzden telefonda eski bir sürüm
+> varsa **önce kaldırın** (simgeye basılı tutun → **Kaldır**), sonra 2.6'yı kurun. Şehir, hedef ve ayarlar yeniden seçilir.
+> Yeni anahtar dosyası (`imza.jks`) depo sahibine ayrıca verildi; sonraki güncellemelerde aynı anahtarın kullanılması için saklanmalıdır.
+
 ## 2.5 sürümünde neler değişti?
 
 - **Esmâ-ül Hüsnâ artık erkek sesiyle, hazır kayıttan okunuyor.** 99 ismin her biri için ayrı ses kaydı uygulamaya gömüldü
@@ -126,7 +140,7 @@ Bu sürüm, 2.3 (ilçeler, hazır ezan sesleri, Menü) ile ayrı bir dalda geli�
 **Gereken:** Android 7.0 veya daha yeni bir telefon.
 
 APK dosyasının SHA-256 özeti (dosyanın bozulmadığını kontrol etmek isteyenler için):
-`3480f7ca5b7df69192ce8527945a9e69fcf3246ab95dd38d9acd85050b1877e1`
+`2c54627879cceeffcd90c978bdb2607ff7000bf6023c65114534a21ecb739b46`
 
 ## Neler var?
 
@@ -209,7 +223,7 @@ Telefonunuzda bir ezan ses dosyası (ör. MP3) varsa:
 #   https://repo1.maven.org/maven2/org/robolectric/android-all/14-robolectric-10818077/
 ANDROID_JAR=/yol/android-all-14-robolectric-10818077.jar ./build.sh     # → build/KolayNamazVakti.apk
 
-# Otomatik testler (telefon gerekmez, Robolectric ile; 90 test, ekran görüntülerini de üretir):
+# Otomatik testler (telefon gerekmez, Robolectric ile; 91 test, ekran görüntülerini de üretir):
 ANDROID_JAR=... AXT_SHIM_JAR=... ./test.sh
 # Esmâ-ül Hüsnâ yazı tipi: npm @expo-google-fonts/aref-ruqaa 0.4.1 → assets/fonts (SIL OFL 1.1)
 ```

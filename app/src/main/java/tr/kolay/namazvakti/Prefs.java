@@ -119,6 +119,11 @@ final class Prefs {
         sp(c).edit().putInt("zikir", Math.max(0, Math.min(999999, n))).apply();
     }
 
+    /** Hedefe ulaşıldıktan sonra "devam" onayının verildiği sayı (o sayıda sayaç kilitli değildir). */
+    static int zikirOnay(Context c) { return sp(c).getInt("zikirOnay", -1); }
+
+    static void setZikirOnay(Context c, int n) { sp(c).edit().putInt("zikirOnay", n).apply(); }
+
     static int zikirTarget(Context c) { return sp(c).getInt("zikirHedef", 33); }
 
     static void setZikirTarget(Context c, int n) {
