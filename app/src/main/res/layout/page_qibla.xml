@@ -45,6 +45,18 @@
             android:textColor="?attr/colTextPast"
             android:textSize="16sp" />
 
+        <Button
+            android:id="@+id/qibla_reset"
+            style="@style/OffButton"
+            android:layout_width="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="4dp"
+            android:minHeight="52dp"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:text="↻ Pusulayı Yenile"
+            android:textSize="18sp" />
+
         <TextView
             style="@style/Body"
             android:layout_marginTop="4dp"

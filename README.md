@@ -9,6 +9,18 @@ Reklam ve takip yoktur. İnternet yalnızca **Menü → En Yakın Cami** sayfas�
 <img src="docs/ekran-goruntuleri/11-menu.png" width="200"> <img src="docs/ekran-goruntuleri/12-zikirmatik.png" width="200"> <img src="docs/ekran-goruntuleri/13-esmaul-husna.png" width="200"> <img src="docs/ekran-goruntuleri/13b-esmaul-husna-detay.png" width="200"> <img src="docs/ekran-goruntuleri/16-en-yakin-cami.png" width="200">
 <img src="docs/ekran-goruntuleri/14-renk-temasi.png" width="200"> <img src="docs/ekran-goruntuleri/15a-tema-beyaz-kirmizi.png" width="200"> <img src="docs/ekran-goruntuleri/15b-tema-pudra-yesil.png" width="200"> <img src="docs/ekran-goruntuleri/15d-tema-siyah-beyaz.png" width="200"> <img src="docs/ekran-goruntuleri/15e-tema-siyah-kirmizi.png" width="200">
 
+## 2.9 sürümünde neler değişti?
+
+- **Kıble pusulası kendi kendini düzeltiyor.** Bazı telefonlarda gösterge zamanla kayıyor, uygulamayı kapatıp açınca düzeliyordu.
+  - Dönüş sensörünün yönü, manyetik alan sensöründen ayrıca hesaplanan yönle sürekli karşılaştırılır. Telefon sabitken
+    3 saniyeden uzun süre 25°'den fazla ayrışırlarsa sensörler kendiliğinden yeniden açılır (uygulamayı kapatıp açmakla aynı etki).
+    Bu da düzeltmezse manyetik alan sensörünün yönü gösterilir.
+  - Sensör verisi kesilirse (2,5 saniye) sensörler yeniden açılır.
+  - Yakında mıknatıs veya metal varsa (manyetik alan olağan dışıysa) uyarı çıkar.
+  - Yeni **"↻ Pusulayı Yenile"** düğmesi aynı sıfırlamayı elle yapar.
+  - İlk ölçüm gelene kadar seccade soluk görünür ve ok çizilmez (eskiden ok, telefon kuzeye bakıyormuş gibi çiziliyordu).
+- Sorunun asıl nedeni gerçek telefonda **doğrulanamadı**; düzeltme, sensör verisini taklit eden testlerle denendi.
+
 ## 2.8 sürümünde neler değişti? (Google Play hazırlığı)
 
 - **Android 16 hedefi** (Google Play'in 2026 şartı) ve buna bağlı değişiklikler:
@@ -162,7 +174,7 @@ Bu sürüm, 2.3 (ilçeler, hazır ezan sesleri, Menü) ile ayrı bir dalda geli�
 **Gereken:** Android 7.0 veya daha yeni bir telefon.
 
 APK dosyasının SHA-256 özeti (dosyanın bozulmadığını kontrol etmek isteyenler için):
-`e083147eea6ad57a743c78dc0188f1f077281576d704ab2e737d56c1cc061f92`
+`d1f8a81b673d2f509d4a08083bb0b21c43dd08b253afed48c7c5dccec6530edc`
 
 ## Neler var?
 
@@ -245,7 +257,7 @@ Telefonunuzda bir ezan ses dosyası (ör. MP3) varsa:
 #   https://repo1.maven.org/maven2/org/robolectric/android-all/14-robolectric-10818077/
 ANDROID_JAR=/yol/android-all-14-robolectric-10818077.jar ./build.sh     # → build/KolayNamazVakti-<sürüm>.apk ve dist/ klasörüne kopyası
 
-# Otomatik testler (telefon gerekmez, Robolectric ile; 97 test, ekran görüntülerini de üretir):
+# Otomatik testler (telefon gerekmez, Robolectric ile; 102 test, ekran görüntülerini de üretir):
 ANDROID_JAR=... AXT_SHIM_JAR=... ./test.sh
 # Esmâ-ül Hüsnâ yazı tipi: npm @expo-google-fonts/aref-ruqaa 0.4.1 → assets/fonts (SIL OFL 1.1)
 ```

@@ -141,11 +141,12 @@ public class QiblaView extends View {
         float rugW = rugH * rug.getWidth() / rug.getHeight();
         float rugTop = cy - rugH * 0.46f;
         rect.set(cx - rugW / 2, rugTop, cx + rugW / 2, rugTop + rugH);
+        image.setAlpha(hasHeading ? 255 : 80); // yön henüz bilinmiyorsa soluk
         c.drawBitmap(rug, null, rect, image);
         float ks = r * 0.22f;
         rect.set(cx - ks / 2, rugTop - ks * 0.98f, cx + ks / 2, rugTop - ks * 0.02f);
         c.drawBitmap(kaaba, null, rect, image);
-        drawArrow(c, cx, rugTop + rugH * 0.16f, r * 0.40f);
+        if (hasHeading) drawArrow(c, cx, rugTop + rugH * 0.16f, r * 0.40f); // yön bilinmeden ok çizilmez
         c.restore();
     }
 

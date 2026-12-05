@@ -70,7 +70,7 @@
 
     <!-- Kıble -->
     <string name="qibla_title">Kıble Pusulası</string>
-    <string name="qibla_help">Telefonu masaya koyar gibi düz tutun ve yavaşça dönün. Seccadenin üzerindeki ok, en üstteki üçgen işaretle aynı hizaya gelince Kıble\'ye dönmüş olursunuz. Metal eşyalardan ve mıknatıslardan uzak durun.</string>
+    <string name="qibla_help">Telefonu masaya koyar gibi düz tutun ve yavaşça dönün. Seccadenin üzerindeki ok, en üstteki üçgen işaretle aynı hizaya gelince Kıble\'ye dönmüş olursunuz. Metal eşyalardan ve mıknatıslardan uzak durun. Gösterge yanlış görünürse “Pusulayı Yenile”ye dokunun.</string>
 
     <!-- Dualar -->
     <string name="duas_title">Namazda Okunan Dualar</string>

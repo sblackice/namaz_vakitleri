@@ -157,4 +157,103 @@ public class CompassTest {
         a.findViewById(R.id.tab_home).performClick();
         assertFalse("sayfadan çıkınca pusula kapanmalı", shadowOf(sm).hasListener(page));
     }
+
+    // ---- Kendi kendini düzeltme ----
+
+    private Sensor rv, acc, mag;
+    private SensorManager sensorManager;
+
+    private QiblaPage openWithAllSensors(MainActivity[] out) {
+        sensorManager = (SensorManager) app.getSystemService(Context.SENSOR_SERVICE);
+        rv = ShadowSensor.newInstance(Sensor.TYPE_ROTATION_VECTOR);
+        acc = ShadowSensor.newInstance(Sensor.TYPE_ACCELEROMETER);
+        mag = ShadowSensor.newInstance(Sensor.TYPE_MAGNETIC_FIELD);
+        shadowOf(sensorManager).addSensor(rv);
+        shadowOf(sensorManager).addSensor(acc);
+        shadowOf(sensorManager).addSensor(mag);
+        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        a.findViewById(R.id.tab_qibla).performClick();
+        out[0] = a;
+        return (QiblaPage) a.page(MainActivity.QIBLA);
+    }
+
+    /** Masada düz duran telefon; dönüş vektörü kuzeyi (0°), manyetik sensör "magHeading" yönünü gösteriyor. */
+    private void feed(QiblaPage page, double magHeading, float strength) {
+        double hm = Math.toRadians(magHeading);
+        float k = strength / 47.17f;
+        page.onSensorChanged(SensorEventBuilder.newBuilder().setSensor(rv)
+                .setValues(new float[] {0f, 0f, 0f, 1f}).build());
+        page.onSensorChanged(SensorEventBuilder.newBuilder().setSensor(acc)
+                .setValues(new float[] {0f, 0f, 9.81f}).build());
+        page.onSensorChanged(SensorEventBuilder.newBuilder().setSensor(mag)
+                .setValues(new float[] {(float) (-25 * Math.sin(hm)) * k, (float) (25 * Math.cos(hm)) * k, -40f * k})
+                .setAccuracy(SensorManager.SENSOR_STATUS_ACCURACY_HIGH).build());
+    }
+
+    private void run(QiblaPage page, double magHeading, float strength, long ms) {
+        for (long t = 0; t < ms; t += 200) {
+            feed(page, magHeading, strength);
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(200, java.util.concurrent.TimeUnit.MILLISECONDS);
+        }
+    }
+
+    @Test
+    public void olcumlerUyusurkenSifirlamaYapilmaz() {
+        MainActivity[] a = new MainActivity[1];
+        QiblaPage page = openWithAllSensors(a);
+        run(page, 0, 47f, 8000);
+        assertEquals(0, page.resets());
+        assertFalse(page.prefersMagnetic());
+    }
+
+    @Test
+    public void donusSensoruKayarsaKendiligindenSifirlanirSonraManyetigeGecer() {
+        MainActivity[] a = new MainActivity[1];
+        QiblaPage page = openWithAllSensors(a);
+        // Dönüş vektörü 0° diyor, manyetik sensör 90° diyor: telefon sabit, fark 90°.
+        run(page, 90, 47f, 5200);
+        assertEquals("ayrışma sürünce sensörler yeniden açılmalı", 1, page.resets());
+        assertTrue(shadowOf(sensorManager).hasListener(page));
+        // Yeniden açmak düzeltmedi: manyetik alan sensörünün yönüne geçilir.
+        run(page, 90, 47f, 5200);
+        assertTrue(page.prefersMagnetic());
+        String heading = ((TextView) a[0].findViewById(R.id.qibla_heading)).getText().toString();
+        double decl = new GeomagneticField((float) Cities.LAT[Cities.indexOf("Ankara")],
+                (float) Cities.LON[Cities.indexOf("Ankara")], 0, Clock.now()).getDeclination();
+        assertEquals(heading, "Telefonun baktığı yön: " + Math.round(90 + decl) % 360 + "°", heading.split("\n")[0]);
+    }
+
+    @Test
+    public void sensorVerisiKesilirseYenidenBaslatilir() {
+        MainActivity[] a = new MainActivity[1];
+        QiblaPage page = openWithAllSensors(a);
+        feed(page, 0, 47f);
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(4000, java.util.concurrent.TimeUnit.MILLISECONDS);
+        assertTrue("veri gelmeyince yeniden açılmalı", page.resets() >= 1);
+        assertTrue(shadowOf(sensorManager).hasListener(page));
+    }
+
+    @Test
+    public void miknatisYakindaysaUyariVerirVeSifirlamaYapmaz() {
+        MainActivity[] a = new MainActivity[1];
+        QiblaPage page = openWithAllSensors(a);
+        run(page, 90, 160f, 6000); // alan çok güçlü: mıknatıs
+        String heading = ((TextView) a[0].findViewById(R.id.qibla_heading)).getText().toString();
+        assertTrue(heading, heading.contains("mıknatıs"));
+        assertEquals("mıknatıs yanındayken manyetik ölçüme güvenilmez", 0, page.resets());
+    }
+
+    @Test
+    public void pusulayiYenileDugmesiSensorleriSifirlar() {
+        MainActivity[] a = new MainActivity[1];
+        QiblaPage page = openWithAllSensors(a);
+        feed(page, 0, 47f);
+        a[0].findViewById(R.id.qibla_reset).performClick();
+        assertEquals(1, page.resets());
+        String state = ((TextView) a[0].findViewById(R.id.qibla_state)).getText().toString();
+        assertEquals("Pusula yeniden ayarlanıyor…", state);
+        feed(page, 0, 47f);
+        state = ((TextView) a[0].findViewById(R.id.qibla_state)).getText().toString();
+        assertTrue(state, state.contains("dönün") || state.contains("Kıble yönündesiniz"));
+    }
 }
