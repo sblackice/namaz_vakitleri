@@ -68,6 +68,11 @@ final class Prefs {
             java.util.List<Ezanlar.Ezan> h = Ezanlar.mevcut(c);
             return h.isEmpty() ? "" : h.get(0).ad;
         }
+        // Hazır ezanlarda ad her zaman güncel listeden alınır (sürüm güncellenince eski ad kalmasın).
+        String uri = sp(c).getString("adhanUri", "");
+        for (Ezanlar.Ezan e : Ezanlar.LISTE) {
+            if (e.uri(c).equals(uri)) return e.ad;
+        }
         return sp(c).getString("adhanName", "");
     }
 

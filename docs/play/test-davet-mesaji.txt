@@ -1,0 +1,10 @@
+Selamünaleyküm,
+
+"Kolay Namaz Vakti" adında büyük yazılı, reklamsız bir namaz vakti uygulaması hazırladım. Google Play'de yayımlayabilmem için 12 kişinin uygulamayı 14 gün boyunca denemesi gerekiyor. Yardım eder misiniz?
+
+1. Bu bağlantıya Android telefonunuzdan, Google Play'de kullandığınız Gmail hesabıyla girin: [KAPALI TEST BAĞLANTISI BURAYA]
+2. "Test kullanıcısı ol" düğmesine basın.
+3. Çıkan Google Play sayfasından uygulamayı yükleyin.
+4. 14 gün boyunca uygulamayı silmeyin; ara sıra açıp vakitlere, kıbleye veya dualara bakmanız yeterli.
+
+Bir sorun görürseniz bana yazarsanız çok sevinirim. Teşekkür ederim!

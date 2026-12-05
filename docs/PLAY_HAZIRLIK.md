@@ -1,70 +1,126 @@
-# Google Play hazırlığı — Kolay Namaz Vakti
+# Google Play'e yükleme rehberi — Kolay Namaz Vakti 3.0
 
-Bu belge, Play Console'da doldurulacak alanlar için taslaktır. Yüklenecek dosya: `dist/KolayNamazVakti-<sürüm>.aab`.
+Bu rehber, Play Console'da doldurulacak her alanı sırayla verir. Metinlerin çoğu kopyala-yapıştır içindir.
+"**Sizin**" yazan adımlar yalnızca hesap sahibinin yapabileceği işlerdir.
 
-## Teknik durum (2.8 sürümünde tamamlandı)
+## 0. Hazır dosyalar
 
-| Gereksinim | Durum |
+| Ne | Dosya | Play'in şartı |
+|---|---|---|
+| Uygulama paketi (AAB) | `dist/KolayNamazVakti-3.0.aab` | Yeni uygulamalar AAB ile yüklenir; Android 16 (API 36) hedefli — tamam |
+| Uygulama simgesi | `docs/play/simge-512.png` | 512×512, 32-bit PNG, en fazla 1 MB — tamam (300 KB) |
+| Tanıtım görseli | `docs/play/tanitim-1024x500.png` | 1024×500, 24-bit PNG (alfasız) — tamam |
+| Telefon ekran görüntüleri (7 adet) | `docs/play/ekran-1…7-*.png` | 1080×2340, oran 2,17 (en fazla 2,3), alfasız, en az 2 adet — tamam |
+| Kısa açıklama | `docs/play/kisa-aciklama.txt` | En fazla 80 karakter — 79 |
+| Uzun açıklama | `docs/play/tam-aciklama.txt` | En fazla 4000 karakter — 1523 |
+| Sürüm notu | `docs/play/surum-notlari.txt` | — |
+| Test daveti mesajı | `docs/play/test-davet-mesaji.txt` | 12 test kullanıcısı için |
+| Gizlilik politikası | https://github.com/sblackice/namaz_vakitleri/blob/claude/wizardly-cray-z8tcp1/docs/GIZLILIK.md | Uygulamada da var: Diğer Ayarlar → Gizlilik Politikası |
+| Yükleme (imza) anahtarı | `keystore/imza.jks` (depoda değil; size ayrıca verildi) | Saklayın; kaybolursa güncelleme yüklemek zorlaşır |
+
+Görsel kuralları: https://support.google.com/googleplay/android-developer/answer/9866151
+
+## 1. Hesap ve uygulamayı oluşturma (**Sizin**)
+
+1. https://play.google.com/console adresine girin, geliştirici hesabı açın (bir seferlik 25 ABD doları, kimlik doğrulaması).
+   Hesap türü olarak **Kişisel** seçilebilir.
+2. **Uygulama oluştur**:
+   - Uygulama adı: `Kolay Namaz Vakti`
+   - Varsayılan dil: **Türkçe – tr-TR**
+   - Uygulama mı oyun mu: **Uygulama**
+   - Ücretsiz mi ücretli mi: **Ücretsiz**
+   - Beyan kutularını işaretleyin.
+
+## 2. Mağaza sayfası (Büyüme → Mağaza varlığı → Ana mağaza girişi)
+
+- **Uygulama adı:** Kolay Namaz Vakti
+- **Kısa açıklama:** `docs/play/kisa-aciklama.txt` içeriği
+- **Tam açıklama:** `docs/play/tam-aciklama.txt` içeriği
+- **Uygulama simgesi:** `simge-512.png` · **Öne çıkan grafik:** `tanitim-1024x500.png`
+- **Telefon ekran görüntüleri:** `ekran-1` … `ekran-7` (sırayla)
+- **Kategori:** Yaşam Tarzı (Lifestyle)
+- **İletişim e-postası:** (**Sizin** — mağazada herkese görünür; gizlilik politikası bu adrese yönlendiriyor)
+
+## 3. Uygulama içeriği (Politika → Uygulama içeriği)
+
+| Bölüm | Önerilen yanıt |
 |---|---|
-| Hedef Android sürümü: Android 16 (API 36) | Tamam (`targetSdkVersion 36`) |
-| Yükleme biçimi: Android App Bundle (AAB) | Tamam (`./build_aab.sh`, bundletool 1.18.3 ile doğrulandı) |
-| İmza: yükleme anahtarı `keystore/imza.jks` | Tamam (depo sahibinde yedeği olmalı; Play App Signing'de "yükleme anahtarı" olur) |
-| USE_EXACT_ALARM (yalnızca alarm/takvim uygulamalarına izinli) | Kaldırıldı; yerine SCHEDULE_EXACT_ALARM (kullanıcı Ezan sayfasından izin verir) |
-| Kenardan kenara görünüm (Android 15+ zorunlu) | Tamam (sistem çubukları kadar iç boşluk) |
-| Geri hareketi (Android 16'da onBackPressed çağrılmaz) | Tamam (OnBackInvokedCallback) |
-| Konum izninden önce açık bilgilendirme | Tamam (Şehir seçimi ve En Yakın Cami) |
-| Gizlilik politikası (uygulama içinde + internet adresi) | Tamam: Diğer Ayarlar → Gizlilik Politikası; `docs/GIZLILIK.md` |
+| Gizlilik politikası | Yukarıdaki GitHub adresi |
+| Reklamlar | **Hayır**, uygulamada reklam yok |
+| Uygulama erişimi | **Tüm işlevler özel erişim olmadan kullanılabilir** (giriş/üyelik yok) |
+| İçerik derecelendirmesi | Anket → kategori **"Diğer tüm uygulama türleri"**. Şiddet, cinsellik, küfür, uyuşturucu, kumar: **Hayır**. Kullanıcılar birbiriyle iletişim kuruyor mu: **Hayır**. Konumu diğer kullanıcılarla paylaşıyor mu: **Hayır**. Dijital satın alma: **Hayır**. |
+| Hedef kitle | **13–15, 16–17, 18 ve üzeri**. (13 yaş altını seçmek "Aileler" politikasının ek şartlarını getirir.) |
+| Haber uygulaması | **Hayır** |
+| Reklam kimliği | **Hayır**, kullanılmıyor |
+| Devlet uygulaması / Finans / Sağlık | **Hayır** |
+| Veri güvenliği | Aşağıdaki 4. bölüm |
+| Ön plan hizmeti beyanı | Aşağıdaki 5. bölüm (**video gerekiyor**) |
 
-Gizlilik politikası adresi (Play Console'a yazılacak):
-https://github.com/sblackice/namaz_vakitleri/blob/claude/wizardly-cray-z8tcp1/docs/GIZLILIK.md
-(Depo herkese açık olmalıdır. Dal adı değişirse bu adres de değişir.)
+## 4. Veri güvenliği formu
 
-## Sizin yapacaklarınız (hesap açılınca birlikte)
+Kural: Yalnızca telefonda işlenip dışarı gönderilmeyen veri "toplanan" sayılmaz.
+(https://support.google.com/googleplay/android-developer/answer/10787469)
 
-1. Play Console geliştirici hesabı (25 ABD doları, kimlik doğrulama).
-2. Kapalı test: en az 12 test kullanıcısı, 14 gün kesintisiz. Ardından üretim erişimi başvurusu.
-3. Geliştirici iletişim e-postası (Play mağaza sayfasında görünür; gizlilik politikası buna yönlendirir).
-4. Hakların kontrolü:
-   - **Hazır ezan kayıtları** (`ezan_1/2/3.mp3`): kaynağı ve lisansı belirsiz. Hakkınız yoksa Play sürümünden çıkarılmalı.
-   - **Uygulama logosu**: size ait mi?
-   - **Esmâ-ül Hüsnâ sesleri** (ElevenLabs): aboneliğinizin bu kullanıma izin verdiğini ElevenLabs şartlarından kontrol edin.
+- **Uygulama kullanıcı verisi topluyor veya paylaşıyor mu?** **Evet** — tek neden "En Yakın Cami" sayfası.
+  - Vakitler, kıble ve otomatik konum için konum telefonda kalır (bildirilmez).
+  - En Yakın Cami sayfası açılınca konum koordinatları OpenStreetMap Overpass sunucusuna gönderilir.
+- **Aktarılan veriler şifreleniyor mu?** **Evet** (HTTPS)
+- **Kullanıcılar veri silinmesini isteyebilir mi?** Geliştirici veri saklamaz; uygulama kaldırılınca her şey silinir.
+- **Veri türü:** Konum → **Yaklaşık konum** ve **Kesin konum**
+  - Toplanıyor: **Evet** · Paylaşılıyor: **Hayır** (kullanıcının başlattığı ve beklediği aktarım istisnası)
+  - Geçici olarak işleniyor: **Evet** · Zorunlu mu: **İsteğe bağlı**
+  - Amaç: **Uygulama işlevi**
 
-## Mağaza sayfası taslağı
+Bu yanıtlar en güvenli yorumdur; formda Google'ın güncel açıklamalarıyla birlikte son kez kontrol edeceğiz.
 
-**Uygulama adı (en fazla 30 karakter):** Kolay Namaz Vakti
+## 5. Ön plan hizmeti beyanı (ezan çalma) — video gerekiyor
 
-**Kısa açıklama (en fazla 80 karakter):**
-Büyük yazılı namaz vakitleri, ezan, kıble, dualar, Esmâ-ül Hüsnâ ve zikirmatik.
+Uygulama, ezanı çalarken "medya oynatma" türünde bir ön plan hizmeti kullanır. Android 14+ hedefleyen uygulamalar bunu beyan etmeli
+ve kısa bir tanıtım videosu bağlantısı vermelidir. (https://support.google.com/googleplay/android-developer/answer/13392821)
 
-**Tam açıklama:**
-Kolay Namaz Vakti, büyük yazısı ve sade ekranıyla herkesin, özellikle yaşlıların rahatça kullanabileceği bir namaz vakti uygulamasıdır. Reklam ve takip yoktur.
+- **Tür:** Medya oynatma (Media playback)
+- **Açıklama (yapıştırın):**
+  > Kullanıcı Ezan sayfasında hangi vakitlerde ezan okunacağını ve ezan sesini kendisi seçer. Seçtiği vakit girince uygulama seçilen ezan sesini çalar ve bildirimde "Durdur" düğmesi gösterir. Ses en fazla birkaç dakika sürer ve kullanıcı istediği an durdurabilir. Ezan sesi ayrıca "Ezanı Dene" düğmesiyle kullanıcı tarafından başlatılabilir.
+- **Ertelenirse etkisi (yapıştırın):**
+  > Hizmet ertelenir veya kesilirse ezan, namaz vaktinde değil geç okunur ya da yarıda kesilir; kullanıcı vakti kaçırabilir.
+- **Video (Sizin, yaklaşık 30 saniye):**
+  1. Telefonda ekran kaydını başlatın (bildirim panelinde **Ekran kaydı**).
+  2. Kolay Namaz Vakti → **Ezan** → bir vakti **AÇIK** yapın → **Ezan 1**'i seçin → **▶ Ezanı Dene**.
+  3. Ezan çalarken bildirim panelini indirip "Ezan okunuyor" bildirimini gösterin, sonra **Durdur**'a dokunun.
+  4. Videoyu YouTube'a **Liste dışı** olarak yükleyin, bağlantıyı forma yapıştırın.
 
-• Namaz vakitleri: Türkiye'nin 81 ili ve 973 ilçesi için, internet olmadan telefonda hesaplanır. Sıradaki vakte kalan süre büyük yazıyla sayılır.
-• Otomatik konum: İsterseniz gittiğiniz yere göre vakitler kendiliğinden güncellenir.
-• Ezan ve bildirim: Vakit girince ezan veya bildirim; vakitten önce hatırlatma.
-• Kıble pusulası: Seccade üzerinde Kâbe yönünü gösteren ok.
-• Dini gün ve geceler: Tarihleri ve kısa bilgileriyle.
-• Namazda okunan dualar: Arapça yazılış, Türkçe okunuş ve anlam.
-• Esmâ-ül Hüsnâ: 99 isim, anlamları ve seslendirme.
-• Zikirmatik: Hedef belirleyin; hedefe gelince durur ve titrer.
-• En yakın cami: Haritada çevrenizdeki camiler.
-• Günün Hadisi: Buhârî ve Müslim'den.
-• 7 renk teması ve 3 yazı boyutu.
+## 6. Kapalı test ve yayın (**Sizin**, 14 gün)
 
-Vakitler astronomik hesapla bulunur; Diyanet takviminden küçük farklar olabilir, her vakit için dakika düzeltmesi yapılabilir.
+13 Kasım 2023'ten sonra açılan kişisel hesaplarda zorunludur: **en az 12 test kullanıcısı, 14 gün kesintisiz**.
+(https://support.google.com/googleplay/android-developer/answer/14151465)
 
-**Kategori:** Yaşam Tarzı (Lifestyle). **İçerik derecelendirmesi:** anketi doldurulacak (şiddet, reklam vb. yok).
+1. **Test → Kapalı test → Kanal oluştur.**
+2. **Test kullanıcıları:** e-posta listesi oluşturup 12+ Gmail adresi ekleyin.
+3. **Yeni sürüm oluştur:**
+   - **Play Uygulama İmzalama**'yı kabul edin. Google uygulama imza anahtarını kendisi saklar; `imza.jks` sizin **yükleme anahtarınız** olur.
+   - `dist/KolayNamazVakti-3.0.aab` dosyasını yükleyin.
+   - Sürüm notu: `docs/play/surum-notlari.txt`
+4. **Ülkeler:** Türkiye (isteğe göre diğerleri).
+5. Test bağlantısını kopyalayıp `docs/play/test-davet-mesaji.txt` içine koyun ve 12 kişiye gönderin.
+6. 14 gün sonra **Üretime erişim başvurusu** yapın (inceleme genelde 7 gün sürer).
 
-## "Veri güvenliği" formu için önerilen yanıtlar
+## 7. Teknik kontrol listesi (tamamlandı)
 
-Google'ın kuralına göre yalnızca telefonda işlenen ve hiçbir yere gönderilmeyen veri "toplanan" olarak bildirilmez.
-(Kaynak: https://support.google.com/googleplay/android-developer/answer/10787469)
+| Şart | Durum |
+|---|---|
+| Hedef: Android 16 (API 36) | Tamam |
+| AAB biçimi, yükleme anahtarıyla imzalı, bundletool ile doğrulanmış | Tamam (`./build_aab.sh`) |
+| 16 KB sayfa boyutu | Gerekmiyor — uygulamada yerel (C/C++) kod yok |
+| USE_EXACT_ALARM (yalnızca alarm/takvim uygulamalarına izinli) | Kullanılmıyor; SCHEDULE_EXACT_ALARM var |
+| Konum: yalnızca uygulama açıkken, arka plan izni yok, izinden önce bilgilendirme | Tamam |
+| Kenardan kenara görünüm, Android 16 geri hareketi | Tamam |
+| Gizlilik politikası (uygulama içi + internet) | Tamam |
+| Reklam / izleme / hesap | Yok |
+| Lisansı belirsiz içerik | Eski ezan kayıtları kaldırıldı; yerine ElevenLabs ile üretilen 3 ezan kondu |
 
-- Vakitler, kıble, otomatik konum: konum telefonda kalır → bildirilmez.
-- **En Yakın Cami**: kullanıcı sayfayı açınca konum koordinatları OpenStreetMap Overpass sunucusuna gönderilir.
-  Bu, kullanıcının başlattığı ve beklediği bir işlem; veri geliştiriciye gelmez ve saklanmaz.
-  Formda "Konum → Yaklaşık/Kesin konum: toplanıyor, uygulama işlevi için, geçici işleniyor, isteğe bağlı" olarak
-  bildirilmesi en güvenli seçenektir. (Bu yorum kesin değildir; hesap açılınca formdaki güncel açıklamalarla birlikte kontrol edeceğiz.)
-- Veri şifreleme: Overpass ve harita bağlantıları HTTPS.
-- Veri silme: uygulama hesap tutmaz; tüm veriler uygulama kaldırılınca silinir.
-- Reklam kimliği: kullanılmıyor.
+## 8. Yayımlamadan önce son kontroller (**Sizin**)
+
+- **Ezan seslerini dinleyin:** `docs/ses/ezanlar-yapay-zeka-3-ses.mp3`. Yapay zekâ sesidir; uygun bulmazsanız değiştiririz.
+- **ElevenLabs kullanım hakkı:** Ezan ve Esmâ-ül Hüsnâ seslerini bir uygulamada yayımlamanın aboneliğinize dahil olduğunu ElevenLabs şartlarından kontrol edin.
+- **Logo:** Size ait (veya kullanma hakkınız olan) bir görsel mi?
+- **E-posta adresi:** Mağaza sayfasında görünecek iletişim adresi.

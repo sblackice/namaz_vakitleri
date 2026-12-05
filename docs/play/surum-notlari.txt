@@ -1,0 +1,3 @@
+<tr-TR>
+İlk sürüm: namaz vakitleri (81 il, 973 ilçe), otomatik konum, ezan ve hatırlatma, kıble pusulası, dini günler, namaz duaları, Esmâ-ül Hüsnâ, zikirmatik, en yakın cami ve Günün Hadisi.
+</tr-TR>

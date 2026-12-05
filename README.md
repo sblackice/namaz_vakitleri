@@ -9,6 +9,17 @@ Reklam ve takip yoktur. İnternet yalnızca **Menü → En Yakın Cami** sayfas�
 <img src="docs/ekran-goruntuleri/11-menu.png" width="200"> <img src="docs/ekran-goruntuleri/12-zikirmatik.png" width="200"> <img src="docs/ekran-goruntuleri/13-esmaul-husna.png" width="200"> <img src="docs/ekran-goruntuleri/13b-esmaul-husna-detay.png" width="200"> <img src="docs/ekran-goruntuleri/16-en-yakin-cami.png" width="200">
 <img src="docs/ekran-goruntuleri/14-renk-temasi.png" width="200"> <img src="docs/ekran-goruntuleri/15a-tema-beyaz-kirmizi.png" width="200"> <img src="docs/ekran-goruntuleri/15b-tema-pudra-yesil.png" width="200"> <img src="docs/ekran-goruntuleri/15d-tema-siyah-beyaz.png" width="200"> <img src="docs/ekran-goruntuleri/15e-tema-siyah-kirmizi.png" width="200">
 
+## 3.0 sürümünde neler değişti? (Google Play'e hazır)
+
+- **Yeni ezan sesleri:** Lisansı belirsiz eski 3 kaydın yerine, depo sahibinin ElevenLabs hesabıyla yapay zekâ ses modeliyle
+  üretilen 3 ezan kondu (Ezan 1 "Nabil" 45 sn, Ezan 2 "Ali" 61 sn, Ezan 3 "Sufyan" 49 sn). Standart ezan metni; sabah ezanındaki
+  ek cümle yoktur. Bir müezzin kaydı değildir. Dinlemek için: `docs/ses/ezanlar-yapay-zeka-3-ses.mp3`.
+  Telaffuz ve makam **dinlenerek doğrulanmadı** (bu ortamda ses dinlenemiyor).
+- Esmâ-ül Hüsnâ kartlarında uzun isimler (ör. el-Kuddûs, El-Müheymin) artık ikiye bölünmüyor.
+- **Google Play mağaza dosyaları hazır** (`docs/play/`): 512 px simge, 1024×500 tanıtım görseli, 7 ekran görüntüsü (1080×2340),
+  kısa/uzun açıklama, sürüm notu ve test daveti mesajı. Adım adım rehber: [`docs/PLAY_HAZIRLIK.md`](docs/PLAY_HAZIRLIK.md).
+  Görseller `tools/play_gorselleri_uret.py` ve `PlayScreenshotsTest` ile üretilir.
+
 ## 2.9 sürümünde neler değişti?
 
 - **Kıble pusulası kendi kendini düzeltiyor.** Bazı telefonlarda gösterge zamanla kayıyor, uygulamayı kapatıp açınca düzeliyordu.
@@ -174,7 +185,7 @@ Bu sürüm, 2.3 (ilçeler, hazır ezan sesleri, Menü) ile ayrı bir dalda geli�
 **Gereken:** Android 7.0 veya daha yeni bir telefon.
 
 APK dosyasının SHA-256 özeti (dosyanın bozulmadığını kontrol etmek isteyenler için):
-`d1f8a81b673d2f509d4a08083bb0b21c43dd08b253afed48c7c5dccec6530edc`
+`2a66db7ea119cb2d9513728d28a8eacd9b56accb7b7c241bf2bdfec4c4cb9280`
 
 ## Neler var?
 
@@ -257,7 +268,7 @@ Telefonunuzda bir ezan ses dosyası (ör. MP3) varsa:
 #   https://repo1.maven.org/maven2/org/robolectric/android-all/14-robolectric-10818077/
 ANDROID_JAR=/yol/android-all-14-robolectric-10818077.jar ./build.sh     # → build/KolayNamazVakti-<sürüm>.apk ve dist/ klasörüne kopyası
 
-# Otomatik testler (telefon gerekmez, Robolectric ile; 102 test, ekran görüntülerini de üretir):
+# Otomatik testler (telefon gerekmez, Robolectric ile; 104 test, ekran görüntülerini de üretir):
 ANDROID_JAR=... AXT_SHIM_JAR=... ./test.sh
 # Esmâ-ül Hüsnâ yazı tipi: npm @expo-google-fonts/aref-ruqaa 0.4.1 → assets/fonts (SIL OFL 1.1)
 ```
@@ -270,6 +281,7 @@ ANDROID_JAR=... AXT_SHIM_JAR=... ./test.sh
   - İçerik: `Hadisler.java`, `Dualar.java`, `KuranMetni.java` (otomatik üretilir), `DiniGunler.java`.
   - Ezan: `AlarmScheduler` (kesin alarm) → `AlarmReceiver` → `AdhanService` (ön plan medya servisi) veya `Notifier`.
 - `build_aab.sh` — Google Play için AAB üretir (aapt2 + bundletool; bundletool `tools/aab` ile Google Maven'den indirilir).
+- `tools/play_gorselleri_uret.py` — Google Play mağaza görsellerini (`docs/play/`) hazırlar.
 - `tools/esma_ses_bol.py` — Esmâ-ül Hüsnâ grup kayıtlarını 99 ayrı ses dosyasına böler (ffmpeg gerekir).
 - `tools/menu_simgeleri_uret.py` — alt menünün 3 boyutlu görünümlü simgelerini kodla çizer (Python + Pillow + numpy).
 - `tools/robotest` — otomatik testler; ekran görüntülerini `docs/ekran-goruntuleri` içine yazar.

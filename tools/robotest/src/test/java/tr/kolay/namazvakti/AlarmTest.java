@@ -217,7 +217,7 @@ public class AlarmTest {
         app.getSharedPreferences("ayarlar", Context.MODE_PRIVATE).edit().remove("adhanUri").apply();
         String uri = Prefs.adhanUri(app);
         assertEquals("android.resource://tr.kolay.namazvakti/raw/ezan_1", uri);
-        assertEquals("Ezan 1 (30 sn)", Prefs.adhanName(app));
+        assertEquals("Ezan 1 (45 sn)", Prefs.adhanName(app));
         assertEquals(3, Ezanlar.mevcut(app).size());
         AlarmScheduler.schedule(app);
         fire();
