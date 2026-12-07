@@ -1,6 +1,6 @@
 # Gizlilik Politikası — Namaz Vakitleri
 
-Son güncelleme: 29 Kasım 2026
+Son güncelleme: 7 Aralık 2026
 
 Kısaca: Uygulamada hesap, reklam, analiz (istatistik) veya takip aracı yoktur. Geliştiricinin bir sunucusu yoktur; uygulama geliştiriciye hiçbir veri göndermez.
 

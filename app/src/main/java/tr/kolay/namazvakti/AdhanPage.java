@@ -84,11 +84,11 @@ final class AdhanPage extends Page {
         notifState.setText(R.string.notif_intro);
         LinearLayout notifBox = (LinearLayout) view.findViewById(R.id.notif_sounds);
         for (int k = 0; k < Bildirimler.LISTE.length; k++) {
-            final int idx = k + 1;
+            final int no = Bildirimler.LISTE[k].no;
             Button b = (Button) inf.inflate(R.layout.button_builtin, notifBox, false);
             b.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
-                    chooseNotification(idx);
+                    chooseNotification(no);
                 }
             });
             notifButtons.add(b);
@@ -182,12 +182,12 @@ final class AdhanPage extends Page {
             Ui.onOff(builtinButtons.get(i), sel);
         }
         for (int i = 0; i < notifButtons.size(); i++) {
-            boolean sel = uri == null && Prefs.notifSound(activity) == i + 1;
+            boolean sel = uri == null && Prefs.notifSound(activity) == Bildirimler.LISTE[i].no;
             notifButtons.get(i).setText((sel ? "✔ " : "") + "Bildirim " + (i + 1) + ": "
                     + Bildirimler.LISTE[i].ad);
             Ui.onOff(notifButtons.get(i), sel);
         }
-        boolean phoneSel = uri == null && Prefs.notifSound(activity) == 0;
+        boolean phoneSel = uri == null && Bildirimler.secili(activity) == null;
         defaultBtn.setText((phoneSel ? "✔ " : "") + activity.getString(R.string.default_sound));
         Ui.onOff(defaultBtn, phoneSel);
         if (uri == null) {
@@ -211,16 +211,17 @@ final class AdhanPage extends Page {
     }
 
     /**
-     * Ezan yerine bildirim sesi seçer (0: telefonun kendi sesi, 1..3: hazır sesler) ve sesi bir kez çalar.
+     * Ezan yerine bildirim sesi seçer (0: telefonun kendi sesi, aksi hâlde hazır sesin numarası) ve sesi bir kez çalar.
      */
-    void chooseNotification(int idx) {
+    void chooseNotification(int no) {
         Prefs.clearAdhanSound(activity);
-        Prefs.setNotifSound(activity, idx);
+        Prefs.setNotifSound(activity, no);
         stopPreview();
         try {
-            if (idx >= 1 && idx <= Bildirimler.LISTE.length) {
+            Bildirimler.Ses ses = Bildirimler.bul(no);
+            if (ses != null) {
                 android.media.MediaPlayer mp = android.media.MediaPlayer.create(activity,
-                        activity.getResources().getIdentifier(Bildirimler.LISTE[idx - 1].dosya, "raw",
+                        activity.getResources().getIdentifier(ses.dosya, "raw",
                                 activity.getPackageName()),
                         new android.media.AudioAttributes.Builder()
                                 .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Bildirim sesleri: 3 kısa, yumuşak ses SIFIRDAN SENTEZLENİR (numpy). Hiçbir kayıt veya örnek
+"""Bildirim sesleri: 2 kısa, yumuşak ses SIFIRDAN SENTEZLENİR (numpy). Hiçbir kayıt veya örnek
 kullanılmaz; bu yüzden telif sorunu yoktur (CC0 / kamu malı sayılabilir).
-  bildirim_1 "Çan"     : tek yumuşak çan vuruşu (A5), uzun sönümlü
+(bildirim_1 "Çan" sesi 3.2 sürümünde kaldırıldı; numaralar kalıcıdır, bu yüzden 1 numara boştur.)
   bildirim_2 "Üç nota" : yukarı doğru üç notalık kısa melodi (C5-E5-G5)
   bildirim_3 "Damla"   : iki sulu damla sesi (E5, B4), kısa
 Kullanım: python3 tools/bildirim_sesleri_uret.py   (ffmpeg gerekir) -> app/src/main/res/raw/bildirim_N.mp3
@@ -69,12 +69,11 @@ def save(name, x):
     os.remove(wav)
 
 
-t1 = np.zeros(int(SR * 2.6)); place(t1, bell(880.0, 2.6, 0.9), 0.0); save("bildirim_1", t1)
 t2 = np.zeros(int(SR * 2.0))
 for i, f in enumerate([523.25, 659.25, 783.99]):
     place(t2, mallet(f, 1.1, 0.45, 1.0 if i == 2 else 0.85), 0.28 * i)
 save("bildirim_2", t2)
 t3 = np.zeros(int(SR * 1.0)); place(t3, drop(659.25, 0.5), 0.0); place(t3, drop(493.88, 0.5, 0.85), 0.38); save("bildirim_3", t3)
-for i in (1, 2, 3):
+for i in (2, 3):
     p = os.path.join(OUT, "bildirim_%d.mp3" % i)
     print(p, os.path.getsize(p) // 1024, "KB")

@@ -9,6 +9,12 @@ Reklam ve takip yoktur. İnternet yalnızca **Menü → En Yakın Cami** sayfas�
 <img src="docs/ekran-goruntuleri/11-menu.png" width="200"> <img src="docs/ekran-goruntuleri/12-zikirmatik.png" width="200"> <img src="docs/ekran-goruntuleri/13-esmaul-husna.png" width="200"> <img src="docs/ekran-goruntuleri/13b-esmaul-husna-detay.png" width="200"> <img src="docs/ekran-goruntuleri/16-en-yakin-cami.png" width="200">
 <img src="docs/ekran-goruntuleri/14-renk-temasi.png" width="200"> <img src="docs/ekran-goruntuleri/15a-tema-beyaz-kirmizi.png" width="200"> <img src="docs/ekran-goruntuleri/15b-tema-pudra-yesil.png" width="200"> <img src="docs/ekran-goruntuleri/15d-tema-siyah-beyaz.png" width="200"> <img src="docs/ekran-goruntuleri/15e-tema-siyah-kirmizi.png" width="200">
 
+## 3.2 sürümünde neler değişti?
+
+- **"Çan" bildirim sesi kaldırıldı;** geriye iki hazır bildirim sesi kaldı (Üç nota, Damla). 3.1'de "Çan" seçiliyse güncellemeden sonra telefonun kendi
+  bildirim sesine dönülür. Sesler kalıcı numara taşır (bildirim_2, bildirim_3), bu yüzden eski bildirim kanalları yanlış sesi çalmaz.
+- Gizlilik politikasının tarihi güncellendi (içeriği değişmedi). Google Play paketi ve görseller yenilendi.
+
 ## 3.1 sürümünde neler değişti?
 
 - **Uygulamanın adı "Namaz Vakitleri" oldu** (eskiden "Kolay Namaz Vakti"): telefonda görünen ad, sayfa başlıkları, mağaza metinleri,
@@ -17,7 +23,7 @@ Reklam ve takip yoktur. İnternet yalnızca **Menü → En Yakın Cami** sayfas�
 - **Ezan kayıtları:** Depo sahibinin verdiği 3 ezan (30, 17 ve 17 saniye) geri getirildi; depo sahibi bunların **telifsiz** olduğunu
   bildirdi (dosyalarda kaynak/okuyan bilgisi yok, bu **doğrulanamadı**). Yapay zekâ ile üretilen 3 ezan uygulamadan çıkarıldı
   (arşiv: `docs/ses/yapay-zeka-ezanlar-kullanilmiyor/`).
-- **3 hazır bildirim sesi** (ezan istemeyenler için): **Çan, Üç nota, Damla.** Ezan sayfasında "Ezan istemiyorsanız: bildirim sesi"
+- **2 hazır bildirim sesi** (ezan istemeyenler için): **Üç nota, Damla.** Ezan sayfasında "Ezan istemiyorsanız: bildirim sesi"
   bölümünden seçilir; dokununca ses çalar. Üçü de `tools/bildirim_sesleri_uret.py` ile sıfırdan sentezlendi (kayıt/örnek yok), telif sorunu yoktur.
   "Telefonun Kendi Bildirim Sesini Kullan" seçeneği de durur.
 - Google Play paketi `dist/NamazVakitleri-3.1.aab`; görseller ve metinler `docs/play/`; rehber `docs/PLAY_HAZIRLIK.md`.
@@ -198,7 +204,7 @@ Bu sürüm, 2.3 (ilçeler, hazır ezan sesleri, Menü) ile ayrı bir dalda geli�
 **Gereken:** Android 7.0 veya daha yeni bir telefon.
 
 APK dosyasının SHA-256 özeti (dosyanın bozulmadığını kontrol etmek isteyenler için):
-`cabaa3fcb80aa95969cb27fd9e443e6efc7660351e9718a4accb3c65870aa59e`
+`237b0fa24e9bb38b59a05a2694ccaf09ce1852743d4857348e40bf74d4feb4d9`
 
 ## Neler var?
 
@@ -281,7 +287,7 @@ Telefonunuzda bir ezan ses dosyası (ör. MP3) varsa:
 #   https://repo1.maven.org/maven2/org/robolectric/android-all/14-robolectric-10818077/
 ANDROID_JAR=/yol/android-all-14-robolectric-10818077.jar ./build.sh     # → build/NamazVakitleri-<sürüm>.apk ve dist/ klasörüne kopyası
 
-# Otomatik testler (telefon gerekmez, Robolectric ile; 106 test, ekran görüntülerini de üretir):
+# Otomatik testler (telefon gerekmez, Robolectric ile; 107 test, ekran görüntülerini de üretir):
 ANDROID_JAR=... AXT_SHIM_JAR=... ./test.sh
 # Esmâ-ül Hüsnâ yazı tipi: npm @expo-google-fonts/aref-ruqaa 0.4.1 → assets/fonts (SIL OFL 1.1)
 ```
@@ -294,7 +300,7 @@ ANDROID_JAR=... AXT_SHIM_JAR=... ./test.sh
   - İçerik: `Hadisler.java`, `Dualar.java`, `KuranMetni.java` (otomatik üretilir), `DiniGunler.java`.
   - Ezan: `AlarmScheduler` (kesin alarm) → `AlarmReceiver` → `AdhanService` (ön plan medya servisi) veya `Notifier`.
 - `build_aab.sh` — Google Play için AAB üretir (aapt2 + bundletool; bundletool `tools/aab` ile Google Maven'den indirilir).
-- `tools/bildirim_sesleri_uret.py` — 3 bildirim sesini sıfırdan sentezler (numpy + ffmpeg).
+- `tools/bildirim_sesleri_uret.py` — 2 bildirim sesini sıfırdan sentezler (numpy + ffmpeg).
 - `tools/play_gorselleri_uret.py` — Google Play mağaza görsellerini (`docs/play/`) hazırlar.
 - `tools/esma_ses_bol.py` — Esmâ-ül Hüsnâ grup kayıtlarını 99 ayrı ses dosyasına böler (ffmpeg gerekir).
 - `tools/menu_simgeleri_uret.py` — alt menünün 3 boyutlu görünümlü simgelerini kodla çizer (Python + Pillow + numpy).

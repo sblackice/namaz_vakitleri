@@ -19,18 +19,20 @@ final class Notifier {
 
     /**
      * Android 8+ bildirim sesi kanala bağlıdır ve sonradan değiştirilemez; bu yüzden her ses için
-     * ayrı kanal vardır: "vakit" (telefonun sesi), "vakit_1" … "vakit_3" (hazır sesler).
+     * ayrı kanal vardır: "vakit" (telefonun sesi), "vakit_NO" (hazır sesler).
      */
     static String channelId(Context c) {
-        int i = Prefs.notifSound(c);
-        return i >= 1 && i <= Bildirimler.LISTE.length ? CHANNEL_ID + "_" + i : CHANNEL_ID;
+        Bildirimler.Ses ses = Bildirimler.secili(c);
+        return ses != null ? CHANNEL_ID + "_" + ses.no : CHANNEL_ID;
     }
 
     static void ensureChannel(Context c) {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        for (int eski : Bildirimler.KALDIRILAN_NO) nm.deleteNotificationChannel(CHANNEL_ID + "_" + eski);
         String id = channelId(c);
-        if (nm == null || nm.getNotificationChannel(id) != null) return;
+        if (nm.getNotificationChannel(id) != null) return;
         Bildirimler.Ses ses = Bildirimler.secili(c);
         NotificationChannel ch = new NotificationChannel(id,
                 ses == null ? c.getString(R.string.channel_name)

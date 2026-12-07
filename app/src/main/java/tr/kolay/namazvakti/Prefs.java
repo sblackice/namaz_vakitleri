@@ -87,7 +87,7 @@ final class Prefs {
 
     /**
      * Ezan yerine bildirim sesi çalınırken kullanılacak ses: 0 = telefonun kendi bildirim sesi,
-     * 1..3 = uygulamadaki hazır sesler (Bildirimler.LISTE).
+     * Bildirimler.Ses.no = uygulamadaki hazır ses.
      */
     static int notifSound(Context c) { return sp(c).getInt("notifSes", 0); }
 

@@ -3,18 +3,24 @@ package tr.kolay.namazvakti;
 import android.content.Context;
 
 /**
- * Ezan istemeyenler için hazır bildirim sesleri. Üçü de tools/bildirim_sesleri_uret.py ile
+ * Ezan istemeyenler için hazır bildirim sesleri. İkisi de tools/bildirim_sesleri_uret.py ile
  * sıfırdan sentezlendi (kayıt veya örnek kullanılmadı); telif sorunu yoktur.
- * Seçim 0 ise telefonun kendi bildirim sesi çalar.
+ *
+ * Her sesin kalıcı bir numarası (no) vardır; dosya adı ve bildirim kanalı bu numaraya bağlıdır
+ * (bildirim_NO.mp3, kanal "vakit_NO"). Bir ses listeden çıkarılsa bile diğerlerinin numarası değişmez;
+ * böylece daha önce oluşmuş bildirim kanalları yanlış sesi çalmaz. (1 numara eskiden "Çan"dı, kaldırıldı.)
+ * Kayıtlı seçim 0 ise veya listede yoksa telefonun kendi bildirim sesi çalar.
  */
 final class Bildirimler {
     private Bildirimler() {}
 
     static final class Ses {
+        final int no;
         final String dosya, ad;
 
-        Ses(String dosya, String ad) {
-            this.dosya = dosya;
+        Ses(int no, String ad) {
+            this.no = no;
+            this.dosya = "bildirim_" + no;
             this.ad = ad;
         }
 
@@ -24,16 +30,20 @@ final class Bildirimler {
     }
 
     static final Ses[] LISTE = {
-        new Ses("bildirim_1", "Çan"),
-        new Ses("bildirim_2", "Üç nota"),
-        new Ses("bildirim_3", "Damla"),
+        new Ses(2, "Üç nota"),
+        new Ses(3, "Damla"),
     };
 
-    /** Seçili bildirim sesi (1..3) veya 0: telefonun kendi sesi. */
-    static Ses secili(Context c) {
-        int i = Prefs.notifSound(c);
-        return i >= 1 && i <= LISTE.length ? LISTE[i - 1] : null;
+    /** Çıkarılmış eski sesin bildirim kanalı (varsa silinir). */
+    static final int[] KALDIRILAN_NO = {1};
+
+    static Ses bul(int no) {
+        for (Ses s : LISTE) if (s.no == no) return s;
+        return null;
     }
+
+    /** Seçili hazır bildirim sesi; null: telefonun kendi sesi. */
+    static Ses secili(Context c) { return bul(Prefs.notifSound(c)); }
 
     static String seciliAd(Context c) {
         Ses s = secili(c);

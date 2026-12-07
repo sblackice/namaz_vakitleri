@@ -229,30 +229,33 @@ public class AlarmTest {
         assertNull(Prefs.adhanUri(app));
     }
 
-    /** 3 hazır bildirim sesi: dosyalar var, seçilince o sesin kanalı kullanılır, telefonun sesi ayrı kanaldır. */
+    /** 2 hazır bildirim sesi: dosyalar var, seçilince o sesin kanalı kullanılır, telefonun sesi ayrı kanaldır. */
     @Test
     public void hazirBildirimSesleriSecilirVeKendiKanalindanCalar() {
-        assertEquals(3, Bildirimler.LISTE.length);
+        assertEquals(2, Bildirimler.LISTE.length);
+        assertEquals("Üç nota", Bildirimler.LISTE[0].ad);
+        assertEquals("Damla", Bildirimler.LISTE[1].ad);
         for (Bildirimler.Ses ses : Bildirimler.LISTE) {
             int res = app.getResources().getIdentifier(ses.dosya, "raw", app.getPackageName());
             assertTrue(ses.dosya + " kaydı yok", res != 0);
         }
+        assertEquals("Çan kaldırıldı", 0, app.getResources().getIdentifier("bildirim_1", "raw", app.getPackageName()));
         // Varsayılan: telefonun kendi sesi
         assertNull(Bildirimler.secili(app));
         assertEquals(Notifier.CHANNEL_ID, Notifier.channelId(app));
         Notifier.ensureChannel(app);
         assertNotNull(nm.getNotificationChannel("vakit"));
 
-        for (int k = 1; k <= 3; k++) {
+        for (Bildirimler.Ses ses : Bildirimler.LISTE) {
             Prefs.clearAdhanSound(app);
-            Prefs.setNotifSound(app, k);
+            Prefs.setNotifSound(app, ses.no);
             Notifier.show(app, "Öğle vakti girdi", "Öğle namazı vakti: 12:39");
             Notification n = lastNotification();
             assertNotNull(n);
-            assertEquals("vakit_" + k, n.getChannelId());
-            android.app.NotificationChannel ch = nm.getNotificationChannel("vakit_" + k);
+            assertEquals("vakit_" + ses.no, n.getChannelId());
+            android.app.NotificationChannel ch = nm.getNotificationChannel("vakit_" + ses.no);
             assertNotNull("kanal oluşmalı", ch);
-            assertEquals("android.resource://tr.kolay.namazvakti/raw/bildirim_" + k, ch.getSound().toString());
+            assertEquals("android.resource://tr.kolay.namazvakti/raw/bildirim_" + ses.no, ch.getSound().toString());
         }
         // Seçili ses değiştiğinde yeni vakit bildirimi o sesin kanalından gelir
         Prefs.setNotifSound(app, 2);
@@ -265,6 +268,20 @@ public class AlarmTest {
         assertEquals("vakit", lastNotification().getChannelId());
     }
 
+    /** Eski sürümde "Çan" (1) seçiliyse güncellemeden sonra telefonun sesine dönülür; eski kanal silinir. */
+    @Test
+    public void kaldirilanCanSesiSecimiTelefonSesineDoner() {
+        Prefs.clearAdhanSound(app);
+        Prefs.setNotifSound(app, 1);
+        nm.createNotificationChannel(new android.app.NotificationChannel("vakit_1", "eski",
+                NotificationManager.IMPORTANCE_HIGH));
+        assertNotNull(nm.getNotificationChannel("vakit_1"));
+        assertNull(Bildirimler.secili(app));
+        Notifier.show(app, "Öğle vakti girdi", "Öğle namazı vakti: 12:39");
+        assertEquals("vakit", lastNotification().getChannelId());
+        assertNull("eski Çan kanalı silinmeli", nm.getNotificationChannel("vakit_1"));
+    }
+
     /** Ezan sayfasındaki düğmeler: seçince ezan kapanır, o bildirim sesi seçili olur ve sesi çalar. */
     @Test
     public void ezanSayfasindanBildirimSesiSecilir() {
@@ -275,15 +292,17 @@ public class AlarmTest {
         page.refresh();
         assertNotNull("başta ezan seçili", Prefs.adhanUri(app));
         android.widget.LinearLayout box = (android.widget.LinearLayout) a.findViewById(R.id.notif_sounds);
-        assertEquals(3, box.getChildCount());
-        assertEquals("Bildirim 2: Üç nota", ((android.widget.Button) box.getChildAt(1)).getText().toString());
-        box.getChildAt(1).performClick();
+        assertEquals(2, box.getChildCount());
+        assertEquals("Bildirim 1: Üç nota", ((android.widget.Button) box.getChildAt(0)).getText().toString());
+        box.getChildAt(0).performClick();
         assertNull("bildirim sesi seçilince ezan çalmaz", Prefs.adhanUri(app));
-        assertEquals(2, Prefs.notifSound(app));
-        assertEquals("✔ Bildirim 2: Üç nota", ((android.widget.Button) box.getChildAt(1)).getText().toString());
-        assertEquals("Bildirim 1: Çan", ((android.widget.Button) box.getChildAt(0)).getText().toString());
+        assertEquals(2, Prefs.notifSound(app)); // kalıcı numara
+        assertEquals("✔ Bildirim 1: Üç nota", ((android.widget.Button) box.getChildAt(0)).getText().toString());
+        assertEquals("Bildirim 2: Damla", ((android.widget.Button) box.getChildAt(1)).getText().toString());
         String state = ((android.widget.TextView) a.findViewById(R.id.sound_state)).getText().toString();
         assertTrue(state, state.contains("Üç nota"));
+        box.getChildAt(1).performClick();
+        assertEquals(3, Prefs.notifSound(app));
         // Telefonun kendi sesi
         a.findViewById(R.id.btn_default_sound).performClick();
         assertEquals(0, Prefs.notifSound(app));
