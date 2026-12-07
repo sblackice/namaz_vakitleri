@@ -7,9 +7,9 @@ cd "$(dirname "$0")"
 : "${ANDROID_JAR:?ANDROID_JAR değişkenine android.jar yolunu verin}"
 OUT=build
 APP=app/src/main
-# Dosya adında sürüm yazar: KolayNamazVakti-2.7.apk (sürüm AndroidManifest.xml içindeki versionName'dir).
+# Dosya adında sürüm yazar: NamazVakitleri-2.7.apk (sürüm AndroidManifest.xml içindeki versionName'dir).
 VERSION=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' "$APP/AndroidManifest.xml" | head -1)
-NAME=KolayNamazVakti-$VERSION
+NAME=NamazVakitleri-$VERSION
 rm -rf "$OUT" && mkdir -p "$OUT/gen" "$OUT/classes"
 
 echo "1/5 Kaynaklar (aapt)"
@@ -39,13 +39,13 @@ if [ ! -f "$KS" ]; then
   mkdir -p "$(dirname "$KS")"
   keytool -genkeypair -keystore "$KS" -storepass "${KS_PASS:-kolaynamaz}" -keypass "${KS_PASS:-kolaynamaz}" \
     -alias kolay -keyalg RSA -keysize 3072 -validity 10000 \
-    -dname "CN=Kolay Namaz Vakti" >/dev/null 2>&1
+    -dname "CN=Namaz Vakitleri" >/dev/null 2>&1
 fi
 apksigner sign --ks "$KS" --ks-pass "pass:${KS_PASS:-kolaynamaz}" --ks-key-alias kolay \
   --out "$OUT/$NAME.apk" "$OUT/aligned.apk"
 apksigner verify "$OUT/$NAME.apk"
 # dist/ klasöründe yalnızca son sürüm durur (eski sürüm dosyaları silinir).
 mkdir -p dist
-rm -f dist/KolayNamazVakti*.apk
+rm -f dist/NamazVakitleri*.apk dist/KolayNamazVakti*.apk
 cp "$OUT/$NAME.apk" dist/
 echo "Hazır: $OUT/$NAME.apk (dist/$NAME.apk olarak da kopyalandı)"

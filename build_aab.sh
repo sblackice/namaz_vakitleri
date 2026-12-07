@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Google Play'e yüklenecek AAB (Android App Bundle) dosyasını üretir: dist/KolayNamazVakti-<sürüm>.aab
+# Google Play'e yüklenecek AAB (Android App Bundle) dosyasını üretir: dist/NamazVakitleri-<sürüm>.aab
 # Gerekenler: aapt2, javac, dalvik-exchange, jarsigner, gradle (bundletool'u indirmek için).
 # ANDROID_JAR: build.sh ile aynı Android çerçeve jar'ı. İmza: keystore/imza.jks (yükleme anahtarı).
 set -euo pipefail
@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 APP=app/src/main
 OUT=build/aab
 VERSION=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' "$APP/AndroidManifest.xml" | head -1)
-NAME=KolayNamazVakti-$VERSION
+NAME=NamazVakitleri-$VERSION
 KS="${KEYSTORE:-keystore/imza.jks}"
 [ -f "$KS" ] || { echo "İmza anahtarı yok: $KS"; exit 1; }
 rm -rf "$OUT" && mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/base/manifest" "$OUT/base/dex"
@@ -39,5 +39,5 @@ echo "6/6 İmza (yükleme anahtarı)"
 jarsigner -keystore "$KS" -storepass "${KS_PASS:-kolaynamaz}" -sigalg SHA256withRSA -digestalg SHA-256 \
   "$OUT/$NAME.aab" kolay >/dev/null
 jarsigner -verify "$OUT/$NAME.aab" >/dev/null
-mkdir -p dist && rm -f dist/KolayNamazVakti*.aab && cp "$OUT/$NAME.aab" dist/
+mkdir -p dist && rm -f dist/NamazVakitleri*.aab dist/KolayNamazVakti*.aab && cp "$OUT/$NAME.aab" dist/
 echo "Hazır: dist/$NAME.aab"

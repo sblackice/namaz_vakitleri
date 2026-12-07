@@ -61,7 +61,7 @@ public class CityActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_city);
         Ui.edgeToEdge(this);
-        Ui.header(findViewById(R.id.city_page), "Kolay Namaz Vakti", getString(R.string.city_title));
+        Ui.header(findViewById(R.id.city_page), "Namaz Vakitleri", getString(R.string.city_title));
         status = (TextView) findViewById(R.id.city_status);
         lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
 
@@ -136,7 +136,7 @@ public class CityActivity extends Activity {
         adapter.notifyDataSetChanged();
         String title = openIl >= 0 && sq.length() == 0 ? Cities.NAMES[openIl] + " ilçeleri"
                 : getString(R.string.city_title);
-        Ui.header(findViewById(R.id.city_page), "Kolay Namaz Vakti", title);
+        Ui.header(findViewById(R.id.city_page), "Namaz Vakitleri", title);
     }
 
     private void add(String text, int il, int ilce) {

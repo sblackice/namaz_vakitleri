@@ -1,4 +1,4 @@
-# Kolay Namaz Vakti
+# Namaz Vakitleri
 
 Yaşlıların da rahatça kullanabileceği, **büyük yazılı ve sade** bir namaz vakti uygulaması (Android).
 Reklam ve takip yoktur. İnternet yalnızca **Menü → En Yakın Cami** sayfasında kullanılır; geri kalan her şey internetsiz çalışır.
@@ -9,9 +9,22 @@ Reklam ve takip yoktur. İnternet yalnızca **Menü → En Yakın Cami** sayfas�
 <img src="docs/ekran-goruntuleri/11-menu.png" width="200"> <img src="docs/ekran-goruntuleri/12-zikirmatik.png" width="200"> <img src="docs/ekran-goruntuleri/13-esmaul-husna.png" width="200"> <img src="docs/ekran-goruntuleri/13b-esmaul-husna-detay.png" width="200"> <img src="docs/ekran-goruntuleri/16-en-yakin-cami.png" width="200">
 <img src="docs/ekran-goruntuleri/14-renk-temasi.png" width="200"> <img src="docs/ekran-goruntuleri/15a-tema-beyaz-kirmizi.png" width="200"> <img src="docs/ekran-goruntuleri/15b-tema-pudra-yesil.png" width="200"> <img src="docs/ekran-goruntuleri/15d-tema-siyah-beyaz.png" width="200"> <img src="docs/ekran-goruntuleri/15e-tema-siyah-kirmizi.png" width="200">
 
+## 3.1 sürümünde neler değişti?
+
+- **Uygulamanın adı "Namaz Vakitleri" oldu** (eskiden "Kolay Namaz Vakti"): telefonda görünen ad, sayfa başlıkları, mağaza metinleri,
+  gizlilik politikası. Dosya adı da `NamazVakitleri-3.1.apk` / `.aab` oldu. (Uygulamanın teknik kimliği `tr.kolay.namazvakti`
+  olarak kaldı; değiştirilirse mevcut kurulumlar güncelleme alamaz.)
+- **Ezan kayıtları:** Depo sahibinin verdiği 3 ezan (30, 17 ve 17 saniye) geri getirildi; depo sahibi bunların **telifsiz** olduğunu
+  bildirdi (dosyalarda kaynak/okuyan bilgisi yok, bu **doğrulanamadı**). Yapay zekâ ile üretilen 3 ezan uygulamadan çıkarıldı
+  (arşiv: `docs/ses/yapay-zeka-ezanlar-kullanilmiyor/`).
+- **3 hazır bildirim sesi** (ezan istemeyenler için): **Çan, Üç nota, Damla.** Ezan sayfasında "Ezan istemiyorsanız: bildirim sesi"
+  bölümünden seçilir; dokununca ses çalar. Üçü de `tools/bildirim_sesleri_uret.py` ile sıfırdan sentezlendi (kayıt/örnek yok), telif sorunu yoktur.
+  "Telefonun Kendi Bildirim Sesini Kullan" seçeneği de durur.
+- Google Play paketi `dist/NamazVakitleri-3.1.aab`; görseller ve metinler `docs/play/`; rehber `docs/PLAY_HAZIRLIK.md`.
+
 ## 3.0 sürümünde neler değişti? (Google Play'e hazır)
 
-- **Yeni ezan sesleri:** Lisansı belirsiz eski 3 kaydın yerine, depo sahibinin ElevenLabs hesabıyla yapay zekâ ses modeliyle
+- **(3.1'de geri alındı; ezanlar yine depo sahibinin kayıtlarıdır.)** Yeni ezan sesleri: Lisansı belirsiz eski 3 kaydın yerine, depo sahibinin ElevenLabs hesabıyla yapay zekâ ses modeliyle
   üretilen 3 ezan kondu (Ezan 1 "Nabil" 45 sn, Ezan 2 "Ali" 61 sn, Ezan 3 "Sufyan" 49 sn). Standart ezan metni; sabah ezanındaki
   ek cümle yoktur. Bir müezzin kaydı değildir. Dinlemek için: `docs/ses/ezanlar-yapay-zeka-3-ses.mp3`.
   Telaffuz ve makam **dinlenerek doğrulanmadı** (bu ortamda ses dinlenemiyor).
@@ -44,13 +57,13 @@ Reklam ve takip yoktur. İnternet yalnızca **Menü → En Yakın Cami** sayfas�
   Şehir seçiminde yalnızca **yaklaşık konum** istenir.
 - **Gizlilik politikası:** Diğer Ayarlar → **Gizlilik Politikası** ve [`docs/GIZLILIK.md`](docs/GIZLILIK.md).
 - Ayarların Google yedeğine alınması kapatıldı (konum bilgisi telefondan çıkmasın diye).
-- **Google Play dosyası (AAB):** `./build_aab.sh` → `dist/KolayNamazVakti-2.8.aab`. Hazırlık listesi: [`docs/PLAY_HAZIRLIK.md`](docs/PLAY_HAZIRLIK.md).
+- **Google Play dosyası (AAB):** `./build_aab.sh` → `dist/NamazVakitleri-2.8.aab`. Hazırlık listesi: [`docs/PLAY_HAZIRLIK.md`](docs/PLAY_HAZIRLIK.md).
 - Bu değişiklikler **gerçek telefonda denenmedi**; özellikle Android 15/16 telefonlarda ekran kenarları kontrol edilmeli.
 
 ## 2.7 sürümünde neler değişti?
 
-- **Kurulum dosyasının adında sürüm yazar:** `KolayNamazVakti-2.7.apk`. Her güncellemede ad kendiliğinden değişir
-  (ör. bir sonraki `KolayNamazVakti-2.8.apk`). `dist/` klasöründe yalnızca en son sürüm durur.
+- **Kurulum dosyasının adında sürüm yazar:** `NamazVakitleri-2.7.apk`. Her güncellemede ad kendiliğinden değişir
+  (ör. bir sonraki `NamazVakitleri-2.8.apk`). `dist/` klasöründe yalnızca en son sürüm durur.
 - **Uygulamanın içinde de sürüm yazar:** alttaki **Menü** panelinin en altında ve **Diğer Ayarlar** sayfasının en altında ("Sürüm 2.7").
 - 2.6 ile aynı imza anahtarı: 2.6'nın üzerine doğrudan kurulur.
 
@@ -164,8 +177,8 @@ Bu sürüm, 2.3 (ilçeler, hazır ezan sesleri, Menü) ile ayrı bir dalda geli�
 
 ## Telefona kurulum (adım adım)
 
-1. Telefonunuzdan bu sayfadaki **`dist`** klasörüne, oradaki **`KolayNamazVakti-<sürüm>.apk`** dosyasına (ör. `KolayNamazVakti-2.7.apk`) dokunun, sonra **İndir** (Download) düğmesine basın.
-2. İndirme bitince bildirime veya **Dosyalarım → İndirilenler** içindeki `KolayNamazVakti-<sürüm>.apk` dosyasına dokunun.
+1. Telefonunuzdan bu sayfadaki **`dist`** klasörüne, oradaki **`NamazVakitleri-<sürüm>.apk`** dosyasına (ör. `NamazVakitleri-2.7.apk`) dokunun, sonra **İndir** (Download) düğmesine basın.
+2. İndirme bitince bildirime veya **Dosyalarım → İndirilenler** içindeki `NamazVakitleri-<sürüm>.apk` dosyasına dokunun.
 3. Telefon "Bilinmeyen uygulamalar" uyarısı verirse **Ayarlar**'a dokunun, **"Bu kaynağa izin ver"** seçeneğini açın, geri dönün.
 4. **Yükle**'ye basın. Google Play Protect uyarı verirse **"Yine de yükle"** deyin (uygulama Google Play'den gelmediği için bu uyarı normaldir).
 5. Uygulamayı açın, şehrinizi seçin. Bildirim izni sorulursa **İzin ver** deyin.
@@ -175,17 +188,17 @@ Bu sürüm, 2.3 (ilçeler, hazır ezan sesleri, Menü) ile ayrı bir dalda geli�
 > kuruluysa önce kaldırmanız gerekir (uygulama simgesine basılı tutun → **Kaldır**); şehir ve ayarlar yeniden seçilir.
 >
 > **(Eski not) 2.1 veya daha eski bir sürüm kuruluysa:** 2.2 farklı bir imza anahtarıyla imzalandı (önceki anahtar geliştirme ortamında kalmıştı,
-> depoya bilerek konmamıştı). Telefon "uygulama yüklenmedi" derse önce eski Kolay Namaz Vakti'yi kaldırın
+> depoya bilerek konmamıştı). Telefon "uygulama yüklenmedi" derse önce eski Namaz Vakitleri'yi kaldırın
 > (uygulama simgesine basılı tutun → **Kaldır**), sonra yeniden yükleyin. Şehir ve ayarlarınızı yeniden seçmeniz gerekir.
 >
 > **1.0 sürümü kuruluysa:** Bu sürüm farklı bir imza anahtarıyla imzalandı. Telefon "uygulama yüklenmedi"
-> derse önce eski Kolay Namaz Vakti'yi kaldırın (uygulama simgesine basılı tutun → **Kaldır**), sonra yeniden yükleyin.
+> derse önce eski Namaz Vakitleri'yi kaldırın (uygulama simgesine basılı tutun → **Kaldır**), sonra yeniden yükleyin.
 > Şehir ve ayarlarınızı yeniden seçmeniz gerekir.
 
 **Gereken:** Android 7.0 veya daha yeni bir telefon.
 
 APK dosyasının SHA-256 özeti (dosyanın bozulmadığını kontrol etmek isteyenler için):
-`2a66db7ea119cb2d9513728d28a8eacd9b56accb7b7c241bf2bdfec4c4cb9280`
+`cabaa3fcb80aa95969cb27fd9e443e6efc7660351e9718a4accb3c65870aa59e`
 
 ## Neler var?
 
@@ -266,9 +279,9 @@ Telefonunuzda bir ezan ses dosyası (ör. MP3) varsa:
 # Araçlar (Ubuntu 24.04): sudo apt install aapt dalvik-exchange zipalign apksigner default-jdk
 # android.jar yerine Robolectric'in Android 14 çerçeve jar'ı da kullanılabilir (Maven Central):
 #   https://repo1.maven.org/maven2/org/robolectric/android-all/14-robolectric-10818077/
-ANDROID_JAR=/yol/android-all-14-robolectric-10818077.jar ./build.sh     # → build/KolayNamazVakti-<sürüm>.apk ve dist/ klasörüne kopyası
+ANDROID_JAR=/yol/android-all-14-robolectric-10818077.jar ./build.sh     # → build/NamazVakitleri-<sürüm>.apk ve dist/ klasörüne kopyası
 
-# Otomatik testler (telefon gerekmez, Robolectric ile; 104 test, ekran görüntülerini de üretir):
+# Otomatik testler (telefon gerekmez, Robolectric ile; 106 test, ekran görüntülerini de üretir):
 ANDROID_JAR=... AXT_SHIM_JAR=... ./test.sh
 # Esmâ-ül Hüsnâ yazı tipi: npm @expo-google-fonts/aref-ruqaa 0.4.1 → assets/fonts (SIL OFL 1.1)
 ```
@@ -281,6 +294,7 @@ ANDROID_JAR=... AXT_SHIM_JAR=... ./test.sh
   - İçerik: `Hadisler.java`, `Dualar.java`, `KuranMetni.java` (otomatik üretilir), `DiniGunler.java`.
   - Ezan: `AlarmScheduler` (kesin alarm) → `AlarmReceiver` → `AdhanService` (ön plan medya servisi) veya `Notifier`.
 - `build_aab.sh` — Google Play için AAB üretir (aapt2 + bundletool; bundletool `tools/aab` ile Google Maven'den indirilir).
+- `tools/bildirim_sesleri_uret.py` — 3 bildirim sesini sıfırdan sentezler (numpy + ffmpeg).
 - `tools/play_gorselleri_uret.py` — Google Play mağaza görsellerini (`docs/play/`) hazırlar.
 - `tools/esma_ses_bol.py` — Esmâ-ül Hüsnâ grup kayıtlarını 99 ayrı ses dosyasına böler (ffmpeg gerekir).
 - `tools/menu_simgeleri_uret.py` — alt menünün 3 boyutlu görünümlü simgelerini kodla çizer (Python + Pillow + numpy).

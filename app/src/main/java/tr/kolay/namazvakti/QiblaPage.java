@@ -120,7 +120,7 @@ final class QiblaPage extends Page implements SensorEventListener {
         resetState();
         headingText.setText("");
         if (!Prefs.hasLocation(activity)) {
-            Ui.header(view, "Kolay Namaz Vakti", "Kıble Pusulası");
+            Ui.header(view, "Namaz Vakitleri", "Kıble Pusulası");
             angleText.setText("Önce Ana Sayfa'dan şehrinizi seçin.");
             stateText.setText("");
             qiblaView.set(0, 0, false);

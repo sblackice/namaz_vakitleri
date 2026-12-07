@@ -49,7 +49,7 @@ import org.json.JSONObject;
  */
 final class CamiPage extends Page {
     static final int REQ_LOCATION = 51;
-    static final String USER_AGENT = "KolayNamazVakti/2.2 (Android; github.com/sblackice/namaz_vakitleri)";
+    static final String USER_AGENT = "NamazVakitleri/2.2 (Android; github.com/sblackice/namaz_vakitleri)";
     static final String[] OVERPASS = {
         "https://overpass-api.de/api/interpreter",
         "https://overpass.kumi.systems/api/interpreter",

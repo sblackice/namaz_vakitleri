@@ -19,7 +19,7 @@ public class SettingsActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
         Ui.edgeToEdge(this);
-        Ui.header(findViewById(R.id.settings_page), "Kolay Namaz Vakti", "Diğer Ayarlar");
+        Ui.header(findViewById(R.id.settings_page), "Namaz Vakitleri", "Diğer Ayarlar");
         scaleBtn = (Button) findViewById(R.id.btn_scale);
         scaleBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {

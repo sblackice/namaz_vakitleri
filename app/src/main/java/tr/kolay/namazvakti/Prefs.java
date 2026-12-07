@@ -85,6 +85,14 @@ final class Prefs {
         sp(c).edit().putString("adhanUri", "").remove("adhanName").apply();
     }
 
+    /**
+     * Ezan yerine bildirim sesi çalınırken kullanılacak ses: 0 = telefonun kendi bildirim sesi,
+     * 1..3 = uygulamadaki hazır sesler (Bildirimler.LISTE).
+     */
+    static int notifSound(Context c) { return sp(c).getInt("notifSes", 0); }
+
+    static void setNotifSound(Context c, int i) { sp(c).edit().putInt("notifSes", i).apply(); }
+
     /** Telefon sessiz veya titreşimdeyken ezan sesi çalınmasın mı? */
     static boolean quietWhenSilent(Context c) { return sp(c).getBoolean("quietSilent", true); }
 

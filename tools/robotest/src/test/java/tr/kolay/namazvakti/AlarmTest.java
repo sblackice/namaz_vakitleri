@@ -217,7 +217,7 @@ public class AlarmTest {
         app.getSharedPreferences("ayarlar", Context.MODE_PRIVATE).edit().remove("adhanUri").apply();
         String uri = Prefs.adhanUri(app);
         assertEquals("android.resource://tr.kolay.namazvakti/raw/ezan_1", uri);
-        assertEquals("Ezan 1 (45 sn)", Prefs.adhanName(app));
+        assertEquals("Ezan 1 (30 sn)", Prefs.adhanName(app));
         assertEquals(3, Ezanlar.mevcut(app).size());
         AlarmScheduler.schedule(app);
         fire();
@@ -227,5 +227,71 @@ public class AlarmTest {
         // "Telefonun bildirim sesi" seçilince ezan değil bildirim sesi çalar
         Prefs.clearAdhanSound(app);
         assertNull(Prefs.adhanUri(app));
+    }
+
+    /** 3 hazır bildirim sesi: dosyalar var, seçilince o sesin kanalı kullanılır, telefonun sesi ayrı kanaldır. */
+    @Test
+    public void hazirBildirimSesleriSecilirVeKendiKanalindanCalar() {
+        assertEquals(3, Bildirimler.LISTE.length);
+        for (Bildirimler.Ses ses : Bildirimler.LISTE) {
+            int res = app.getResources().getIdentifier(ses.dosya, "raw", app.getPackageName());
+            assertTrue(ses.dosya + " kaydı yok", res != 0);
+        }
+        // Varsayılan: telefonun kendi sesi
+        assertNull(Bildirimler.secili(app));
+        assertEquals(Notifier.CHANNEL_ID, Notifier.channelId(app));
+        Notifier.ensureChannel(app);
+        assertNotNull(nm.getNotificationChannel("vakit"));
+
+        for (int k = 1; k <= 3; k++) {
+            Prefs.clearAdhanSound(app);
+            Prefs.setNotifSound(app, k);
+            Notifier.show(app, "Öğle vakti girdi", "Öğle namazı vakti: 12:39");
+            Notification n = lastNotification();
+            assertNotNull(n);
+            assertEquals("vakit_" + k, n.getChannelId());
+            android.app.NotificationChannel ch = nm.getNotificationChannel("vakit_" + k);
+            assertNotNull("kanal oluşmalı", ch);
+            assertEquals("android.resource://tr.kolay.namazvakti/raw/bildirim_" + k, ch.getSound().toString());
+        }
+        // Seçili ses değiştiğinde yeni vakit bildirimi o sesin kanalından gelir
+        Prefs.setNotifSound(app, 2);
+        AlarmScheduler.schedule(app);
+        fire();
+        assertEquals("vakit_2", lastNotification().getChannelId());
+        // Telefonun kendi sesine dönülürse eski kanal
+        Prefs.setNotifSound(app, 0);
+        Notifier.show(app, "x", "y");
+        assertEquals("vakit", lastNotification().getChannelId());
+    }
+
+    /** Ezan sayfasındaki düğmeler: seçince ezan kapanır, o bildirim sesi seçili olur ve sesi çalar. */
+    @Test
+    public void ezanSayfasindanBildirimSesiSecilir() {
+        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        a.findViewById(R.id.tab_adhan).performClick();
+        AdhanPage page = (AdhanPage) a.page(MainActivity.ADHAN);
+        app.getSharedPreferences("ayarlar", Context.MODE_PRIVATE).edit().remove("adhanUri").apply();
+        page.refresh();
+        assertNotNull("başta ezan seçili", Prefs.adhanUri(app));
+        android.widget.LinearLayout box = (android.widget.LinearLayout) a.findViewById(R.id.notif_sounds);
+        assertEquals(3, box.getChildCount());
+        assertEquals("Bildirim 2: Üç nota", ((android.widget.Button) box.getChildAt(1)).getText().toString());
+        box.getChildAt(1).performClick();
+        assertNull("bildirim sesi seçilince ezan çalmaz", Prefs.adhanUri(app));
+        assertEquals(2, Prefs.notifSound(app));
+        assertEquals("✔ Bildirim 2: Üç nota", ((android.widget.Button) box.getChildAt(1)).getText().toString());
+        assertEquals("Bildirim 1: Çan", ((android.widget.Button) box.getChildAt(0)).getText().toString());
+        String state = ((android.widget.TextView) a.findViewById(R.id.sound_state)).getText().toString();
+        assertTrue(state, state.contains("Üç nota"));
+        // Telefonun kendi sesi
+        a.findViewById(R.id.btn_default_sound).performClick();
+        assertEquals(0, Prefs.notifSound(app));
+        state = ((android.widget.TextView) a.findViewById(R.id.sound_state)).getText().toString();
+        assertTrue(state, state.contains("Telefonun bildirim sesi"));
+        // Bir ezan seçilince bildirim sesi seçimi geçersiz olur
+        android.widget.LinearLayout ezans = (android.widget.LinearLayout) a.findViewById(R.id.builtin_sounds);
+        ezans.getChildAt(2).performClick();
+        assertEquals("android.resource://tr.kolay.namazvakti/raw/ezan_3", Prefs.adhanUri(app));
     }
 }

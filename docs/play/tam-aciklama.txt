@@ -1,4 +1,4 @@
-Kolay Namaz Vakti, büyük yazısı ve sade ekranıyla herkesin, özellikle yaşlıların rahatça kullanabileceği bir namaz vakti uygulamasıdır. Reklam, üyelik ve takip yoktur.
+Namaz Vakitleri, büyük yazısı ve sade ekranıyla herkesin, özellikle yaşlıların rahatça kullanabileceği bir namaz vakti uygulamasıdır. Reklam, üyelik ve takip yoktur.
 
 ★ Namaz vakitleri
 Türkiye'nin 81 ili ve 973 ilçesi için vakitler internet olmadan telefonda hesaplanır. Sıradaki vakte kalan süre büyük yazıyla sayılır; günün altı vakti tek ekranda görünür.
@@ -7,7 +7,7 @@ Türkiye'nin 81 ili ve 973 ilçesi için vakitler internet olmadan telefonda hes
 İsterseniz gittiğiniz yere göre vakitler kendiliğinden güncellenir. Konumunuz telefonunuzda kalır.
 
 ★ Ezan ve hatırlatma
-Vakit girince ezan veya bildirim; isterseniz vakitten önce hatırlatma. Uygulamada 3 hazır ezan sesi vardır, kendi ses dosyanızı da seçebilirsiniz.
+Vakit girince ezan veya bildirim; isterseniz vakitten önce hatırlatma. Uygulamada 3 hazır ezan sesi vardır, kendi ses dosyanızı da seçebilirsiniz. Ezan istemeyenler için 3 hazır bildirim sesi (Çan, Üç nota, Damla) de vardır.
 
 ★ Kıble pusulası
 Seccade üzerinde Kâbe yönünü gösteren ok. Kıble'ye döndüğünüzde haber verir; pusula kayarsa kendini düzeltir.
@@ -30,4 +30,4 @@ Hedef belirleyin; hedefe gelince sayaç durur, telefon titrer, onay verirseniz d
 • 7 renk teması ve 3 yazı boyutu
 • Ana ekran bileşeni (widget)
 
-Not: Vakitler astronomik hesapla bulunur; Diyanet takviminden bir iki dakikalık farklar olabilir. Her vakit için dakika düzeltmesi yapabilirsiniz. Ezan ve Esmâ-ül Hüsnâ sesleri yapay zekâ ile üretilmiştir.
+Not: Vakitler astronomik hesapla bulunur; Diyanet takviminden bir iki dakikalık farklar olabilir. Her vakit için dakika düzeltmesi yapabilirsiniz. Esmâ-ül Hüsnâ seslendirmesi yapay zekâ ile üretilmiştir.

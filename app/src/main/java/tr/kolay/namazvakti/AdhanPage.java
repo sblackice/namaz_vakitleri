@@ -40,10 +40,13 @@ final class AdhanPage extends Page {
     private final View[] permRows = new View[5];
     private final java.util.List<Button> builtinButtons = new java.util.ArrayList<Button>();
     private final java.util.List<Ezanlar.Ezan> builtins;
+    private final TextView notifState;
+    private final java.util.List<Button> notifButtons = new java.util.ArrayList<Button>();
+    private android.media.MediaPlayer preview;
 
     AdhanPage(MainActivity a, ViewGroup parent) {
         super(a, parent, R.layout.page_adhan);
-        Ui.header(view, "Kolay Namaz Vakti", "Ezan ve İzinler");
+        Ui.header(view, "Namaz Vakitleri", "Ezan ve İzinler");
         LayoutInflater inf = a.getLayoutInflater();
 
         LinearLayout rows = (LinearLayout) view.findViewById(R.id.adhan_rows);
@@ -76,6 +79,21 @@ final class AdhanPage extends Page {
             builtinButtons.add(b);
             builtinBox.addView(b);
         }
+        // Ezan istemeyenler için hazır bildirim sesleri (dokununca çalar ve seçilir)
+        notifState = (TextView) view.findViewById(R.id.notif_state);
+        notifState.setText(R.string.notif_intro);
+        LinearLayout notifBox = (LinearLayout) view.findViewById(R.id.notif_sounds);
+        for (int k = 0; k < Bildirimler.LISTE.length; k++) {
+            final int idx = k + 1;
+            Button b = (Button) inf.inflate(R.layout.button_builtin, notifBox, false);
+            b.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    chooseNotification(idx);
+                }
+            });
+            notifButtons.add(b);
+            notifBox.addView(b);
+        }
         pickBtn = (Button) view.findViewById(R.id.btn_pick_sound);
         testBtn = (Button) view.findViewById(R.id.btn_test_sound);
         defaultBtn = (Button) view.findViewById(R.id.btn_default_sound);
@@ -96,8 +114,7 @@ final class AdhanPage extends Page {
         });
         defaultBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
-                Prefs.clearAdhanSound(activity);
-                refresh();
+                chooseNotification(0);
             }
         });
         quietBtn.setOnClickListener(new View.OnClickListener() {
@@ -164,8 +181,18 @@ final class AdhanPage extends Page {
             builtinButtons.get(i).setText((sel ? "✔ " : "") + e.ad);
             Ui.onOff(builtinButtons.get(i), sel);
         }
+        for (int i = 0; i < notifButtons.size(); i++) {
+            boolean sel = uri == null && Prefs.notifSound(activity) == i + 1;
+            notifButtons.get(i).setText((sel ? "✔ " : "") + "Bildirim " + (i + 1) + ": "
+                    + Bildirimler.LISTE[i].ad);
+            Ui.onOff(notifButtons.get(i), sel);
+        }
+        boolean phoneSel = uri == null && Prefs.notifSound(activity) == 0;
+        defaultBtn.setText((phoneSel ? "✔ " : "") + activity.getString(R.string.default_sound));
+        Ui.onOff(defaultBtn, phoneSel);
         if (uri == null) {
-            soundState.setText("Şu an: vakit girince telefonun bildirim sesi çalar.");
+            soundState.setText("Şu an: ezan yok; vakit girince bildirim sesi çalar ("
+                    + Bildirimler.seciliAd(activity) + ").");
         } else {
             String n = Prefs.adhanName(activity);
             soundState.setText("Şu an: seçtiğiniz ezan çalar" + (n.length() > 0 ? " (" + n + ")" : "")
@@ -174,7 +201,6 @@ final class AdhanPage extends Page {
         pickBtn.setText(uri == null || Ezanlar.hazirMi(uri) ? "Telefondan Ezan Dosyası Seç"
                 : "Başka Ezan Dosyası Seç");
         testBtn.setVisibility(uri == null ? View.GONE : View.VISIBLE);
-        defaultBtn.setVisibility(uri == null ? View.GONE : View.VISIBLE);
         quietBtn.setVisibility(uri == null ? View.GONE : View.VISIBLE);
         quietBtn.setText("Telefon sessizdeyken ezan: " + (Prefs.quietWhenSilent(activity)
                 ? "OKUNMAZ" : "OKUNUR"));
@@ -183,6 +209,58 @@ final class AdhanPage extends Page {
         updateTestButton();
         refreshPermissions();
     }
+
+    /**
+     * Ezan yerine bildirim sesi seçer (0: telefonun kendi sesi, 1..3: hazır sesler) ve sesi bir kez çalar.
+     */
+    void chooseNotification(int idx) {
+        Prefs.clearAdhanSound(activity);
+        Prefs.setNotifSound(activity, idx);
+        stopPreview();
+        try {
+            if (idx >= 1 && idx <= Bildirimler.LISTE.length) {
+                android.media.MediaPlayer mp = android.media.MediaPlayer.create(activity,
+                        activity.getResources().getIdentifier(Bildirimler.LISTE[idx - 1].dosya, "raw",
+                                activity.getPackageName()),
+                        new android.media.AudioAttributes.Builder()
+                                .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                .build(), 0);
+                if (mp != null) {
+                    preview = mp;
+                    mp.setOnCompletionListener(new android.media.MediaPlayer.OnCompletionListener() {
+                        @Override public void onCompletion(android.media.MediaPlayer m) { stopPreview(); }
+                    });
+                    mp.start();
+                }
+            } else {
+                android.media.Ringtone r = android.media.RingtoneManager.getRingtone(activity,
+                        android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION));
+                if (r != null) r.play();
+            }
+        } catch (RuntimeException ignored) {
+            // ses çalınamadıysa seçim yine de kaydedilmiştir
+        }
+        changed();
+    }
+
+    boolean previewing() { return preview != null; }
+
+    void stopPreview() {
+        if (preview != null) {
+            try {
+                preview.release();
+            } catch (RuntimeException ignored) {
+            }
+            preview = null;
+        }
+    }
+
+    @Override
+    void onHide() { stopPreview(); }
+
+    @Override
+    void onDestroy() { stopPreview(); }
 
     private void updateTestButton() {
         testBtn.setText(AdhanService.playing ? activity.getString(R.string.stop_sound)
@@ -235,8 +313,8 @@ final class AdhanPage extends Page {
         setPerm(P_BATTERY, batteryUnrestricted(activity), "Kısıtlama yok",
                 "Kısıtlı (ezan gecikebilir)",
                 "Pil tasarrufu ezanı geciktirebilir; bazı telefonlarda seçtiğiniz ezan sesi "
-                        + "yerine yalnızca bildirim sesi çalabilir. Açılan listede “Kolay Namaz "
-                        + "Vakti”ni bulup kısıtlamayı kaldırın.",
+                        + "yerine yalnızca bildirim sesi çalabilir. Açılan listede “Namaz "
+                        + "Vakitleri”ni bulup kısıtlamayı kaldırın.",
                 "Pil Ayarlarını Aç");
         permRows[P_VOLUME].setVisibility(hasFile ? View.VISIBLE : View.GONE);
         setPerm(P_VOLUME, alarmVolumeOn(activity), "Açık", "Kapalı (ezan duyulmaz)",

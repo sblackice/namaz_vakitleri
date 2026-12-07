@@ -1,4 +1,4 @@
-# Google Play'e yükleme rehberi — Kolay Namaz Vakti 3.0
+# Google Play'e yükleme rehberi — Namaz Vakitleri 3.1
 
 Bu rehber, Play Console'da doldurulacak her alanı sırayla verir. Metinlerin çoğu kopyala-yapıştır içindir.
 "**Sizin**" yazan adımlar yalnızca hesap sahibinin yapabileceği işlerdir.
@@ -7,10 +7,10 @@ Bu rehber, Play Console'da doldurulacak her alanı sırayla verir. Metinlerin ç
 
 | Ne | Dosya | Play'in şartı |
 |---|---|---|
-| Uygulama paketi (AAB) | `dist/KolayNamazVakti-3.0.aab` | Yeni uygulamalar AAB ile yüklenir; Android 16 (API 36) hedefli — tamam |
+| Uygulama paketi (AAB) | `dist/NamazVakitleri-3.1.aab` | Yeni uygulamalar AAB ile yüklenir; Android 16 (API 36) hedefli — tamam |
 | Uygulama simgesi | `docs/play/simge-512.png` | 512×512, 32-bit PNG, en fazla 1 MB — tamam (300 KB) |
 | Tanıtım görseli | `docs/play/tanitim-1024x500.png` | 1024×500, 24-bit PNG (alfasız) — tamam |
-| Telefon ekran görüntüleri (7 adet) | `docs/play/ekran-1…7-*.png` | 1080×2340, oran 2,17 (en fazla 2,3), alfasız, en az 2 adet — tamam |
+| Telefon ekran görüntüleri (8 adet) | `docs/play/ekran-*.png` | 1080×2340, oran 2,17 (en fazla 2,3), alfasız, en az 2 adet — tamam |
 | Kısa açıklama | `docs/play/kisa-aciklama.txt` | En fazla 80 karakter — 79 |
 | Uzun açıklama | `docs/play/tam-aciklama.txt` | En fazla 4000 karakter — 1523 |
 | Sürüm notu | `docs/play/surum-notlari.txt` | — |
@@ -25,7 +25,7 @@ Görsel kuralları: https://support.google.com/googleplay/android-developer/answ
 1. https://play.google.com/console adresine girin, geliştirici hesabı açın (bir seferlik 25 ABD doları, kimlik doğrulaması).
    Hesap türü olarak **Kişisel** seçilebilir.
 2. **Uygulama oluştur**:
-   - Uygulama adı: `Kolay Namaz Vakti`
+   - Uygulama adı: `Namaz Vakitleri`
    - Varsayılan dil: **Türkçe – tr-TR**
    - Uygulama mı oyun mu: **Uygulama**
    - Ücretsiz mi ücretli mi: **Ücretsiz**
@@ -33,11 +33,11 @@ Görsel kuralları: https://support.google.com/googleplay/android-developer/answ
 
 ## 2. Mağaza sayfası (Büyüme → Mağaza varlığı → Ana mağaza girişi)
 
-- **Uygulama adı:** Kolay Namaz Vakti
+- **Uygulama adı:** Namaz Vakitleri
 - **Kısa açıklama:** `docs/play/kisa-aciklama.txt` içeriği
 - **Tam açıklama:** `docs/play/tam-aciklama.txt` içeriği
 - **Uygulama simgesi:** `simge-512.png` · **Öne çıkan grafik:** `tanitim-1024x500.png`
-- **Telefon ekran görüntüleri:** `ekran-1` … `ekran-7` (sırayla)
+- **Telefon ekran görüntüleri:** `docs/play/` içindeki tüm `ekran-*.png` dosyaları (dosya adı sırasıyla)
 - **Kategori:** Yaşam Tarzı (Lifestyle)
 - **İletişim e-postası:** (**Sizin** — mağazada herkese görünür; gizlilik politikası bu adrese yönlendiriyor)
 
@@ -85,7 +85,7 @@ ve kısa bir tanıtım videosu bağlantısı vermelidir. (https://support.google
   > Hizmet ertelenir veya kesilirse ezan, namaz vaktinde değil geç okunur ya da yarıda kesilir; kullanıcı vakti kaçırabilir.
 - **Video (Sizin, yaklaşık 30 saniye):**
   1. Telefonda ekran kaydını başlatın (bildirim panelinde **Ekran kaydı**).
-  2. Kolay Namaz Vakti → **Ezan** → bir vakti **AÇIK** yapın → **Ezan 1**'i seçin → **▶ Ezanı Dene**.
+  2. Namaz Vakitleri → **Ezan** → bir vakti **AÇIK** yapın → **Ezan 1**'i seçin → **▶ Ezanı Dene**.
   3. Ezan çalarken bildirim panelini indirip "Ezan okunuyor" bildirimini gösterin, sonra **Durdur**'a dokunun.
   4. Videoyu YouTube'a **Liste dışı** olarak yükleyin, bağlantıyı forma yapıştırın.
 
@@ -98,7 +98,7 @@ ve kısa bir tanıtım videosu bağlantısı vermelidir. (https://support.google
 2. **Test kullanıcıları:** e-posta listesi oluşturup 12+ Gmail adresi ekleyin.
 3. **Yeni sürüm oluştur:**
    - **Play Uygulama İmzalama**'yı kabul edin. Google uygulama imza anahtarını kendisi saklar; `imza.jks` sizin **yükleme anahtarınız** olur.
-   - `dist/KolayNamazVakti-3.0.aab` dosyasını yükleyin.
+   - `dist/NamazVakitleri-3.1.aab` dosyasını yükleyin.
    - Sürüm notu: `docs/play/surum-notlari.txt`
 4. **Ülkeler:** Türkiye (isteğe göre diğerleri).
 5. Test bağlantısını kopyalayıp `docs/play/test-davet-mesaji.txt` içine koyun ve 12 kişiye gönderin.
@@ -116,11 +116,11 @@ ve kısa bir tanıtım videosu bağlantısı vermelidir. (https://support.google
 | Kenardan kenara görünüm, Android 16 geri hareketi | Tamam |
 | Gizlilik politikası (uygulama içi + internet) | Tamam |
 | Reklam / izleme / hesap | Yok |
-| Lisansı belirsiz içerik | Eski ezan kayıtları kaldırıldı; yerine ElevenLabs ile üretilen 3 ezan kondu |
+| Ses dosyaları | 3 ezan: depo sahibinin verdiği, telifsiz olduğu bildirilen kayıtlar. 3 bildirim sesi: uygulama için sıfırdan sentezlendi (`tools/bildirim_sesleri_uret.py`), telif sorunu yok. Esmâ-ül Hüsnâ: yapay zekâ ile üretildi. |
 
 ## 8. Yayımlamadan önce son kontroller (**Sizin**)
 
-- **Ezan seslerini dinleyin:** `docs/ses/ezanlar-yapay-zeka-3-ses.mp3`. Yapay zekâ sesidir; uygun bulmazsanız değiştiririz.
-- **ElevenLabs kullanım hakkı:** Ezan ve Esmâ-ül Hüsnâ seslerini bir uygulamada yayımlamanın aboneliğinize dahil olduğunu ElevenLabs şartlarından kontrol edin.
+- **Ezan kayıtlarının telifi:** 3 ezan kaydının telifsiz olduğunu siz bildirdiniz; kaynağı ve okuyanı dosyalarda yazmıyor ve ben doğrulayamadım. Kaynağını (indirdiğiniz site/lisans sayfası) saklayın; Google veya hak sahibi sorarsa gösterebilmeniz gerekir.
+- **ElevenLabs kullanım hakkı:** Esmâ-ül Hüsnâ seslerini bir uygulamada yayımlamanın aboneliğinize dahil olduğunu ElevenLabs şartlarından kontrol edin.
 - **Logo:** Size ait (veya kullanma hakkınız olan) bir görsel mi?
 - **E-posta adresi:** Mağaza sayfasında görünecek iletişim adresi.

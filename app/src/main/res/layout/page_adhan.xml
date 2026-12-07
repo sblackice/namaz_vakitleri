@@ -62,6 +62,23 @@
             android:layout_marginTop="10dp"
             android:text="@string/test_sound" />
 
+        <!-- Ezan istemeyenler için: 3 hazır bildirim sesi + telefonun kendi sesi -->
+        <TextView
+            android:id="@+id/notif_title"
+            style="@style/Section"
+            android:text="@string/notif_title" />
+
+        <TextView
+            android:id="@+id/notif_state"
+            style="@style/Body"
+            android:textSize="20sp" />
+
+        <LinearLayout
+            android:id="@+id/notif_sounds"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
         <Button
             android:id="@+id/btn_default_sound"
             style="@style/OffButton"

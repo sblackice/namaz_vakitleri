@@ -1,4 +1,4 @@
-# Gizlilik Politikası — Kolay Namaz Vakti
+# Gizlilik Politikası — Namaz Vakitleri
 
 Son güncelleme: 29 Kasım 2026
 

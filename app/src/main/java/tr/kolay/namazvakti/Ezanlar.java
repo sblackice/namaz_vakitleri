@@ -12,10 +12,9 @@ import java.util.List;
  * Yalnızca telifsiz (kamu malı, CC0) veya özgür lisanslı (ör. CC BY, CC BY-SA) kayıtlar
  * eklenmelidir; lisans ve kaynak "kaynak" alanına yazılır ve ekranda gösterilir.
  *
- * Bu sürümdeki 3 kayıt (ezan_1/2/3.mp3; 45, 61 ve 49 saniye) depo sahibinin ElevenLabs
- * hesabıyla yapay zekâ ses modeliyle (eleven_v3) üretildi: Ezan 1 "Nabil", Ezan 2 "Ali",
- * Ezan 3 "Sufyan" sesi. Metin: standart ezan (sabah ezanındaki "es-salâtü hayrun mine'n-nevm"
- * yoktur). Bir müezzin kaydı değildir. Uygulama ilk kurulduğunda Ezan 1 seçili gelir.
+ * Bu sürümdeki 3 kayıt (ezan_1/2/3.mp3; 30, 17 ve 17 saniye) depo sahibi tarafından verildi;
+ * depo sahibi bu kayıtların telifsiz olduğunu bildirdi (kaynak, okuyan ve makam bilgisi dosyalarda
+ * yoktur; lisans geliştirici tarafından ayrıca doğrulanmadı). Uygulama ilk kurulduğunda Ezan 1 seçili gelir.
  */
 final class Ezanlar {
     private Ezanlar() {}
@@ -36,9 +35,9 @@ final class Ezanlar {
 
     /** dosya adı (uzantısız), ekranda görünen ad, kaynak ve lisans */
     static final Ezan[] LISTE = {
-        new Ezan("ezan_1", "Ezan 1 (45 sn)", "Yapay zekâ sesi (ElevenLabs)"),
-        new Ezan("ezan_2", "Ezan 2 (61 sn)", "Yapay zekâ sesi (ElevenLabs)"),
-        new Ezan("ezan_3", "Ezan 3 (49 sn)", "Yapay zekâ sesi (ElevenLabs)"),
+        new Ezan("ezan_1", "Ezan 1 (30 sn)", "Depo sahibinin verdiği telifsiz kayıt"),
+        new Ezan("ezan_2", "Ezan 2 (17 sn)", "Depo sahibinin verdiği telifsiz kayıt"),
+        new Ezan("ezan_3", "Ezan 3 (17 sn)", "Depo sahibinin verdiği telifsiz kayıt"),
     };
 
     /** Telefonda gerçekten bulunan hazır ezanlar. */

@@ -137,7 +137,7 @@ final class HomePage extends Page {
         noPlaceBox.setVisibility(has ? View.GONE : View.VISIBLE);
         timesBox.setVisibility(has ? View.VISIBLE : View.GONE);
         if (!has) {
-            Ui.header(view, "Kolay Namaz Vakti", "Hoş geldiniz");
+            Ui.header(view, "Namaz Vakitleri", "Hoş geldiniz");
             nextAt = 0;
             return;
         }

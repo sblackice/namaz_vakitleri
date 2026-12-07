@@ -17,15 +17,29 @@ final class Notifier {
     static final String CHANNEL_ID = "vakit";
     static final int NOTIFICATION_ID = 1;
 
+    /**
+     * Android 8+ bildirim sesi kanala bağlıdır ve sonradan değiştirilemez; bu yüzden her ses için
+     * ayrı kanal vardır: "vakit" (telefonun sesi), "vakit_1" … "vakit_3" (hazır sesler).
+     */
+    static String channelId(Context c) {
+        int i = Prefs.notifSound(c);
+        return i >= 1 && i <= Bildirimler.LISTE.length ? CHANNEL_ID + "_" + i : CHANNEL_ID;
+    }
+
     static void ensureChannel(Context c) {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = c.getSystemService(NotificationManager.class);
-        if (nm == null || nm.getNotificationChannel(CHANNEL_ID) != null) return;
-        NotificationChannel ch = new NotificationChannel(CHANNEL_ID,
-                c.getString(R.string.channel_name), NotificationManager.IMPORTANCE_HIGH);
+        String id = channelId(c);
+        if (nm == null || nm.getNotificationChannel(id) != null) return;
+        Bildirimler.Ses ses = Bildirimler.secili(c);
+        NotificationChannel ch = new NotificationChannel(id,
+                ses == null ? c.getString(R.string.channel_name)
+                        : c.getString(R.string.channel_name) + " – " + ses.ad,
+                NotificationManager.IMPORTANCE_HIGH);
         ch.enableVibration(true);
         ch.setVibrationPattern(new long[] {0, 600, 300, 600, 300, 600});
-        ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+        ch.setSound(ses == null ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                        : android.net.Uri.parse(ses.uri(c)),
                 new AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
@@ -44,10 +58,8 @@ final class Notifier {
                         | Intent.FLAG_ACTIVITY_CLEAR_TOP),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26
-                ? new Notification.Builder(c, CHANNEL_ID)
-                : new Notification.Builder(c)
-                        .setPriority(Notification.PRIORITY_HIGH)
-                        .setDefaults(Notification.DEFAULT_ALL);
+                ? new Notification.Builder(c, channelId(c))
+                : legacyBuilder(c);
         b.setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle(title)
                 .setContentText(text)
@@ -58,5 +70,19 @@ final class Notifier {
                 .setAutoCancel(true)
                 .setContentIntent(open);
         nm.notify(NOTIFICATION_ID, b.build());
+    }
+
+    /** Android 7.x ve öncesi: ses bildirimin kendisine verilir (kanal yok). */
+    @SuppressWarnings("deprecation")
+    private static Notification.Builder legacyBuilder(Context c) {
+        Notification.Builder b = new Notification.Builder(c).setPriority(Notification.PRIORITY_HIGH);
+        Bildirimler.Ses ses = Bildirimler.secili(c);
+        if (ses == null) {
+            b.setDefaults(Notification.DEFAULT_ALL);
+        } else {
+            b.setDefaults(Notification.DEFAULT_VIBRATE | Notification.DEFAULT_LIGHTS)
+                    .setSound(android.net.Uri.parse(ses.uri(c)));
+        }
+        return b;
     }
 }

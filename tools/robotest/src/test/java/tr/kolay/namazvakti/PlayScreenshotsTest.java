@@ -4,6 +4,7 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
 import android.content.Context;
+import android.view.View;
 import android.hardware.Sensor;
 import android.hardware.SensorManager;
 import org.junit.After;
@@ -60,6 +61,14 @@ public class PlayScreenshotsTest {
         TestUtil.screenshot(a, "play-1-ana-sayfa");
         a.findViewById(R.id.tab_adhan).performClick();
         TestUtil.screenshot(a, "play-3-ezan");
+        // Aşağı kaydırılmış hâli: ezan ve bildirim sesi seçenekleri
+        android.widget.ScrollView sv = (android.widget.ScrollView) a.findViewById(R.id.adhan_page)
+                .findViewById(R.id.adhan_rows).getParent().getParent();
+        View title = a.findViewById(R.id.notif_title);
+        TestUtil.layout(a);
+        sv.scrollTo(0, ((View) title.getParent()).getTop() + title.getTop() - 460);
+        TestUtil.screenshot(a, "play-3b-ezan-bildirim-sesleri");
+        sv.scrollTo(0, 0);
         a.findViewById(R.id.tab_days).performClick();
         TestUtil.screenshot(a, "play-4-dini-gunler");
         a.findViewById(R.id.tab_duas).performClick();
