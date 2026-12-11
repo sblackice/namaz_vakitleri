@@ -26,6 +26,6 @@ Android'in yedekleme özelliği açıksa, bu ayarlar telefonunuzun Google yedeğ
 Uygulama kişisel veri toplamadığı için çocuklara ait veri de toplamaz.
 
 ## İletişim
-Sorularınız için: s.blackice82@gmail.com
+Sorularınız için: sblackice.studio@gmail.com
 
 Bu politika değişirse bu sayfada yayımlanır.
