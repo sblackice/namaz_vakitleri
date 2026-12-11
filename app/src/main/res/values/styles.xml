@@ -6,6 +6,9 @@
         <item name="android:colorPrimaryDark">@color/accent_dark</item>
         <item name="android:colorAccent">@color/accent</item>
         <item name="android:statusBarColor">@color/accent_dark</item>
+        <!-- Açık zemin üzerinde koyu durum/gezinme çubuğu simgeleri (Android 15+ kenardan kenara) -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 
     <style name="BigButton" parent="@android:style/Widget.Material.Button">

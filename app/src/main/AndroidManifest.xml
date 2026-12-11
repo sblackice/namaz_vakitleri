@@ -4,7 +4,7 @@
     android:versionCode="1"
     android:versionName="1.0">
 
-    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36" />
 
     <!-- İnternet izni YOK: uygulama tamamen çevrimdışı çalışır, veri göndermez. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

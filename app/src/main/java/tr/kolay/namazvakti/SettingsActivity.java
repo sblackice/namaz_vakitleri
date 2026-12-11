@@ -20,6 +20,7 @@ public class SettingsActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
+        Ui.fitSystemBars(this);
         notifyBtn = (Button) findViewById(R.id.btn_notify);
         remindBtn = (Button) findViewById(R.id.btn_remind);
         scaleBtn = (Button) findViewById(R.id.btn_scale);

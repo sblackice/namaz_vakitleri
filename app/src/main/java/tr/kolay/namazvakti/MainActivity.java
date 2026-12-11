@@ -35,6 +35,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        Ui.fitSystemBars(this);
         placeView = (TextView) findViewById(R.id.place);
         dateView = (TextView) findViewById(R.id.date);
         hijriView = (TextView) findViewById(R.id.hijri);

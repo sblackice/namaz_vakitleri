@@ -26,6 +26,7 @@ public class QiblaActivity extends Activity implements SensorEventListener {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_qibla);
+        Ui.fitSystemBars(this);
         view = (QiblaView) findViewById(R.id.qibla_view);
         angleText = (TextView) findViewById(R.id.qibla_angle);
         stateText = (TextView) findViewById(R.id.qibla_state);
