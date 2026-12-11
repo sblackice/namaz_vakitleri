@@ -1,4 +1,4 @@
-# Google Play'e yükleme rehberi — Namaz Vakitleri 3.2
+# Google Play'e yükleme rehberi — Namaz Vakitleri 3.3
 
 Bu rehber, Play Console'da doldurulacak her alanı sırayla verir. Metinlerin çoğu kopyala-yapıştır içindir.
 "**Sizin**" yazan adımlar yalnızca hesap sahibinin yapabileceği işlerdir.
@@ -7,7 +7,7 @@ Bu rehber, Play Console'da doldurulacak her alanı sırayla verir. Metinlerin ç
 
 | Ne | Dosya | Play'in şartı |
 |---|---|---|
-| Uygulama paketi (AAB) | `dist/NamazVakitleri-3.2.aab` | Yeni uygulamalar AAB ile yüklenir; Android 16 (API 36) hedefli — tamam |
+| Uygulama paketi (AAB) | `dist/NamazVakitleri-3.3.aab` | Yeni uygulamalar AAB ile yüklenir; Android 16 (API 36) hedefli — tamam |
 | Uygulama simgesi | `docs/play/simge-512.png` | 512×512, 32-bit PNG, en fazla 1 MB — tamam (300 KB) |
 | Tanıtım görseli | `docs/play/tanitim-1024x500.png` | 1024×500, 24-bit PNG (alfasız) — tamam |
 | Telefon ekran görüntüleri (8 adet) | `docs/play/ekran-*.png` | 1080×2340, oran 2,17 (en fazla 2,3), alfasız, en az 2 adet — tamam |
@@ -98,7 +98,7 @@ ve kısa bir tanıtım videosu bağlantısı vermelidir. (https://support.google
 2. **Test kullanıcıları:** e-posta listesi oluşturup 12+ Gmail adresi ekleyin.
 3. **Yeni sürüm oluştur:**
    - **Play Uygulama İmzalama**'yı kabul edin. Google uygulama imza anahtarını kendisi saklar; `imza.jks` sizin **yükleme anahtarınız** olur.
-   - `dist/NamazVakitleri-3.2.aab` dosyasını yükleyin.
+   - `dist/NamazVakitleri-3.3.aab` dosyasını yükleyin.
    - Sürüm notu: `docs/play/surum-notlari.txt`
 4. **Ülkeler:** Türkiye (isteğe göre diğerleri).
 5. Test bağlantısını kopyalayıp `docs/play/test-davet-mesaji.txt` içine koyun ve 12 kişiye gönderin.
@@ -116,7 +116,7 @@ ve kısa bir tanıtım videosu bağlantısı vermelidir. (https://support.google
 | Kenardan kenara görünüm, Android 16 geri hareketi | Tamam |
 | Gizlilik politikası (uygulama içi + internet) | Tamam |
 | Reklam / izleme / hesap | Yok |
-| Ses dosyaları | 3 ezan: depo sahibinin verdiği, telifsiz olduğu bildirilen kayıtlar. 2 bildirim sesi: uygulama için sıfırdan sentezlendi (`tools/bildirim_sesleri_uret.py`), telif sorunu yok. Esmâ-ül Hüsnâ: yapay zekâ ile üretildi. |
+| Ses dosyaları | 3 ezan: depo sahibinin verdiği, telifsiz olduğu bildirilen kayıtlar. 3 bildirim sesi (Zil, Üç nota, Damla): uygulama için sıfırdan sentezlendi (`tools/bildirim_sesleri_uret.py`), telif sorunu yok. Esmâ-ül Hüsnâ: yapay zekâ ile üretildi. |
 
 ## 8. Yayımlamadan önce son kontroller (**Sizin**)
 
