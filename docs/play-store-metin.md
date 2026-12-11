@@ -25,7 +25,8 @@ Vakitler telefonda astronomik formüllerle hesaplanır. Resmî Diyanet takvimiyl
 
 **Kategori:** Yaşam Tarzı (veya Kitaplar ve Naklî Eserler — Play Console'daki listeden sizin seçmeniz gerekir)
 
-**Gizlilik politikası bağlantısı:** `https://github.com/sblackice/namaz_vakitleri/blob/main/docs/gizlilik-politikasi.md`
-(Dal adı `main` değilse bağlantıdaki `main` yerine gerçek dal adı yazılmalı; Play'in bu tür bir GitHub sayfasını kabul ettiğini doğrulayamadım.)
+**Gizlilik politikası bağlantısı:** Dosya `docs/gizlilik-politikasi.md`. Bağlantı, dosya deponun ana dalına alındıktan (birleştirildikten) sonra çalışır:
+`https://github.com/sblackice/namaz_vakitleri/blob/claude/charming-lamport-zboy58/docs/gizlilik-politikasi.md`
+(Ana dal adı GitHub.dan okundu: `claude/charming-lamport-zboy58`. Play'in bir GitHub sayfasını kabul edeceğini doğrulayamadım; kabul etmezse GitHub Pages ile yayımlanabilir.)
 
 **Ekran görüntüleri:** `docs/ekran-goruntuleri/` klasöründeki 6 PNG.
