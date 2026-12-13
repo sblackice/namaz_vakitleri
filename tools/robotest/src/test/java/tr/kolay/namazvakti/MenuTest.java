@@ -69,55 +69,42 @@ public class MenuTest {
     }
 
     @Test
-    public void menuDugmesiYukariDogruAcilirVeKapanir() throws Exception {
+    public void menuDugmesiTamSayfaMenuAcar() throws Exception {
         MainActivity a = start();
-        View overlay = a.findViewById(R.id.menu_overlay);
-        assertEquals(View.GONE, overlay.getVisibility());
         a.findViewById(R.id.tab_menu).performClick();
-        assertEquals(View.VISIBLE, overlay.getVisibility());
+        assertEquals(MainActivity.MENU, a.currentTab());
+        assertTrue(a.findViewById(R.id.tab_menu).isSelected());
         ShadowLooper.idleMainLooper();
-        ShadowLooper.runUiThreadTasksIncludingDelayedTasks();
 
         LinearLayout items = (LinearLayout) a.findViewById(R.id.menu_items);
-        assertEquals(4, items.getChildCount());
         String[] labels = {"En Yakın Cami", "Esmâ-ül Hüsnâ", "Zikirmatik", "Renk Teması"};
-        for (int i = 0; i < 4; i++) {
+        assertEquals(labels.length, items.getChildCount());
+        for (int i = 0; i < labels.length; i++) {
             assertEquals(labels[i], ((TextView) items.getChildAt(i).findViewById(R.id.menu_label))
                     .getText().toString());
         }
-        // Panel, alttaki Menü düğmesinin hemen üstünde ve sağ tarafta durur (yukarı doğru açılır).
+        // Menü bir pencere değil, sayfanın tamamını kaplar (alt menünün üstüne kadar).
         TestUtil.layout(a);
-        int[] panel = new int[2], nav = new int[2], btn = new int[2];
-        View p = a.findViewById(R.id.menu_panel);
-        p.getLocationInWindow(panel);
-        a.findViewById(R.id.bottom_nav).getLocationInWindow(nav);
-        a.findViewById(R.id.tab_menu).getLocationInWindow(btn);
-        int panelBottom = panel[1] + p.getHeight();
-        System.out.println("Menü paneli: üst " + panel[1] + ", alt " + panelBottom + ", alt menü " + nav[1]);
-        assertTrue("panel alt menünün üstünde bitmeli", panelBottom <= nav[1]);
-        assertTrue("panel alt menüye yakın olmalı", nav[1] - panelBottom < 40);
-        int menuBtnRight = btn[0] + a.findViewById(R.id.tab_menu).getWidth();
-        assertTrue("panel sağa dayalı olmalı", Math.abs(panel[0] + p.getWidth() - menuBtnRight) < 30);
+        View page = (View) items.getParent().getParent().getParent();
+        assertTrue("menü sayfası geniş olmalı", page.getWidth() >= a.findViewById(R.id.content).getWidth());
         TestUtil.screenshot(a, "11-menu");
 
-        // Boşluğa dokununca kapanır; geri tuşu da kapatır.
-        a.findViewById(R.id.menu_scrim).performClick();
-        assertEquals(View.GONE, overlay.getVisibility());
-        a.findViewById(R.id.tab_menu).performClick();
-        a.onBackPressed();
-        assertEquals(View.GONE, overlay.getVisibility());
-        assertEquals(MainActivity.HOME, a.currentTab());
-    }
-
-    @Test
-    public void menudenSayfaAcilinceMenuDugmesiSeciliKalir() {
-        MainActivity a = openPage(R.id.menu_zikir, MainActivity.ZIKIR);
-        assertEquals(View.GONE, a.findViewById(R.id.menu_overlay).getVisibility());
-        assertTrue(a.findViewById(R.id.tab_menu).isSelected());
-        assertFalse(a.findViewById(R.id.tab_home).isSelected());
+        // Geri: Menü sayfasından Ana Sayfa'ya.
         a.onBackPressed();
         assertEquals(MainActivity.HOME, a.currentTab());
         assertFalse(a.findViewById(R.id.tab_menu).isSelected());
+    }
+
+    @Test
+    public void menudenAcilanSayfadanGeriIleMenuyeDonulur() {
+        MainActivity a = openPage(R.id.menu_zikir, MainActivity.ZIKIR);
+        assertTrue(a.findViewById(R.id.tab_menu).isSelected());
+        assertFalse(a.findViewById(R.id.tab_home).isSelected());
+        a.onBackPressed();
+        assertEquals(MainActivity.MENU, a.currentTab());
+        assertTrue(a.findViewById(R.id.tab_menu).isSelected());
+        a.onBackPressed();
+        assertEquals(MainActivity.HOME, a.currentTab());
     }
 
     @Test
@@ -480,17 +467,20 @@ public class MenuTest {
         assertEquals(android.Manifest.permission.ACCESS_COARSE_LOCATION, asked[0]);
     }
 
-    /** Geri: menü açıksa kapanır, başka sayfadaysa Ana Sayfa'ya döner (Android 16 geri hareketi dahil). */
+    /** Geri: menüden açılan sayfadan Menü'ye, Menü'den Ana Sayfa'ya (Android 16 geri hareketi dahil). */
     @Test
-    public void geriTusuMenuyuKapatirSonraAnaSayfayaDoner() {
+    public void geriTusuMenuyeSonraAnaSayfayaDoner() {
         MainActivity a = start();
         assertFalse("Ana Sayfa'da geri sistemindir", a.handleBack());
         assertFalse(a.backCallbackRegistered());
         a.findViewById(R.id.tab_menu).performClick();
-        assertTrue(a.menuOpen());
-        assertTrue("menü açıkken geri hareketi kayıtlı", a.backCallbackRegistered());
+        assertEquals(MainActivity.MENU, a.currentTab());
+        assertTrue("menü sayfasında geri hareketi kayıtlı", a.backCallbackRegistered());
+        a.findViewById(R.id.menu_tema).performClick();
         assertTrue(a.handleBack());
-        assertFalse(a.menuOpen());
+        assertEquals(MainActivity.MENU, a.currentTab());
+        assertTrue(a.handleBack());
+        assertEquals(MainActivity.HOME, a.currentTab());
         a.findViewById(R.id.tab_qibla).performClick();
         assertTrue(a.backCallbackRegistered());
         assertTrue(a.handleBack());

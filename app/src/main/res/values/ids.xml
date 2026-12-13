@@ -8,6 +8,8 @@
     <item name="tab_duas" type="id" />
     <item name="tab_menu" type="id" />
     <!-- Menü panelindeki satırlar -->
+    <item name="menu_items" type="id" />
+    <item name="menu_version" type="id" />
     <item name="menu_cami" type="id" />
     <item name="menu_esma" type="id" />
     <item name="menu_zikir" type="id" />

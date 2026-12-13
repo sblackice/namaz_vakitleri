@@ -6,3 +6,5 @@ tools/robotest/.gradle/
 tools/axt-shim/build/
 tools/axt-shim/.gradle/
 __pycache__/
+build-aab/
+play-paketi-3.3.zip

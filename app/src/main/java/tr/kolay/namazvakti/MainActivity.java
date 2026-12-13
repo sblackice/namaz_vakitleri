@@ -19,16 +19,16 @@ import android.widget.Toast;
 /**
  * Ana pencere. En altta 6 menü düğmesi vardır:
  * Ana Sayfa, Ezan (ve izinler), Dini Günler, Kıble, Dualar ve en sağda Menü.
- * Menü düğmesi yukarı doğru açılan bir panel gösterir: En Yakın Cami, Esmâ-ül Hüsnâ,
- * Zikirmatik, Renk Teması.
+ * Menü düğmesi tam sayfa bir menü açar (MenuPage): En Yakın Cami, Esmâ-ül Hüsnâ,
+ * Zikirmatik, Renk Teması. Bu sayfalardan "geri" ile Menü'ye dönülür.
  */
 public class MainActivity extends Activity {
     static final String NOTIF_PERMISSION = "android.permission.POST_NOTIFICATIONS";
     static final String EXTRA_TAB = "tab";
     static final int HOME = 0, ADHAN = 1, DAYS = 2, QIBLA = 3, DUAS = 4;
-    /** Menü panelindeki sayfalar. */
-    static final int CAMI = 5, ESMA = 6, ZIKIR = 7, TEMA = 8;
-    static final int PAGE_COUNT = 9;
+    /** Menü sayfasından açılan sayfalar ve Menü sayfasının kendisi. */
+    static final int CAMI = 5, ESMA = 6, ZIKIR = 7, TEMA = 8, MENU = 9;
+    static final int PAGE_COUNT = 10;
     static final int TAB_COUNT = 5;
 
     static final int[] TAB_IDS = {R.id.tab_home, R.id.tab_adhan, R.id.tab_days, R.id.tab_qibla,
@@ -39,18 +39,13 @@ public class MainActivity extends Activity {
     private static final int[] TAB_ICONS = {R.drawable.tab3d_home, R.drawable.tab3d_adhan,
             R.drawable.tab3d_days, R.drawable.tab3d_qibla, R.drawable.tab3d_duas};
 
-    static final int[] MENU_IDS = {R.id.menu_cami, R.id.menu_esma, R.id.menu_zikir, R.id.menu_tema};
-    private static final int[] MENU_PAGES = {CAMI, ESMA, ZIKIR, TEMA};
-    private static final int[] MENU_LABELS = {R.string.menu_cami, R.string.menu_esma,
-            R.string.menu_zikir, R.string.menu_tema};
-    private static final int[] MENU_ICONS = {R.drawable.ic_cami, R.drawable.ic_esma,
-            R.drawable.ic_zikir, R.drawable.ic_tema};
+    /** Eski testler ve kodla uyum için: menüdeki satırların kimlikleri. */
+    static final int[] MENU_IDS = MenuPage.IDS;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Page[] pages = new Page[PAGE_COUNT];
     private final View[] tabs = new View[TAB_COUNT + 1];
     private FrameLayout content;
-    private View menuOverlay, menuPanel;
     private int current = -1;
     private boolean resumed;
     private float appliedScale;
@@ -92,18 +87,12 @@ public class MainActivity extends Activity {
             t.setContentDescription(getString(label));
             t.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
-                    if (idx == TAB_COUNT) {
-                        toggleMenu();
-                    } else {
-                        closeMenu();
-                        select(idx);
-                    }
+                    select(idx == TAB_COUNT ? MENU : idx);
                 }
             });
             tabs[i] = t;
             nav.addView(t);
         }
-        buildMenu(inf);
 
         int start = savedInstanceState != null ? savedInstanceState.getInt(EXTRA_TAB, HOME)
                 : getIntent().getIntExtra(EXTRA_TAB, HOME);
@@ -111,57 +100,8 @@ public class MainActivity extends Activity {
         askNotificationPermission();
     }
 
-    /** Menü paneli: alttaki Menü düğmesinin üstünde, yukarı doğru açılır. */
-    private void buildMenu(LayoutInflater inf) {
-        menuOverlay = findViewById(R.id.menu_overlay);
-        menuPanel = findViewById(R.id.menu_panel);
-        findViewById(R.id.menu_scrim).setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { closeMenu(); }
-        });
-        LinearLayout items = (LinearLayout) findViewById(R.id.menu_items);
-        for (int i = 0; i < MENU_PAGES.length; i++) {
-            final int page = MENU_PAGES[i];
-            View item = inf.inflate(R.layout.item_menu, items, false);
-            item.setId(MENU_IDS[i]);
-            ((ImageView) item.findViewById(R.id.menu_icon)).setImageResource(MENU_ICONS[i]);
-            ((TextView) item.findViewById(R.id.menu_label)).setText(MENU_LABELS[i]);
-            item.setContentDescription(getString(MENU_LABELS[i]));
-            item.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                    closeMenu();
-                    select(page);
-                }
-            });
-            items.addView(item);
-        }
-        ((TextView) findViewById(R.id.menu_version)).setText(Ui.versionText(this));
-        Ui.scaleText(menuPanel, appliedScale);
-    }
-
-    boolean menuOpen() { return menuOverlay.getVisibility() == View.VISIBLE; }
-
-    void toggleMenu() {
-        if (menuOpen()) closeMenu(); else openMenu();
-    }
-
-    void openMenu() {
-        if (menuOpen()) return;
-        menuOverlay.setVisibility(View.VISIBLE);
-        styleTab(tabs[TAB_COUNT], true);
-        // Aşağıdan yukarı doğru kayarak açılır.
-        menuPanel.setTranslationY(Ui.dp(this, 320));
-        menuPanel.setAlpha(0f);
-        menuPanel.animate().translationY(0).alpha(1f).setDuration(220).start();
-        updateBackCallback();
-    }
-
-    void closeMenu() {
-        if (!menuOpen()) return;
-        menuPanel.animate().cancel();
-        menuOverlay.setVisibility(View.GONE);
-        styleTab(tabs[TAB_COUNT], current >= TAB_COUNT);
-        updateBackCallback();
-    }
+    /** Menü sayfası veya ondan açılan bir sayfa mı? (alttaki Menü düğmesi seçili görünür) */
+    static boolean inMenu(int idx) { return idx >= TAB_COUNT; }
 
     @Override
     protected void onNewIntent(Intent intent) {
@@ -188,6 +128,7 @@ public class MainActivity extends Activity {
                 case CAMI: p = new CamiPage(this, content); break;
                 case ESMA: p = new EsmaPage(this, content); break;
                 case ZIKIR: p = new ZikirPage(this, content); break;
+                case MENU: p = new MenuPage(this, content); break;
                 default: p = new TemaPage(this, content); break;
             }
             Ui.scaleText(p.view, appliedScale);
@@ -210,7 +151,7 @@ public class MainActivity extends Activity {
         current = idx;
         next.view.setVisibility(View.VISIBLE);
         for (int i = 0; i < TAB_COUNT; i++) styleTab(tabs[i], i == idx);
-        styleTab(tabs[TAB_COUNT], idx >= TAB_COUNT || menuOpen());
+        styleTab(tabs[TAB_COUNT], inMenu(idx));
         if (resumed) next.onShow();
         updateBackCallback();
     }
@@ -309,10 +250,10 @@ public class MainActivity extends Activity {
         if (!handleBack()) super.onBackPressed();
     }
 
-    /** Geri: önce menüyü kapatır, sonra Ana Sayfa'ya döner. Yapacak bir şey yoksa false. */
+    /** Geri: menüden açılan sayfadan Menü'ye, diğerlerinden Ana Sayfa'ya döner. Yoksa false. */
     boolean handleBack() {
-        if (menuOpen()) {
-            closeMenu();
+        if (inMenu(current) && current != MENU) {
+            select(MENU);
             return true;
         }
         if (current != HOME) {
@@ -324,15 +265,15 @@ public class MainActivity extends Activity {
 
     /**
      * Android 13 ve sonrası için geri hareketi (Android 16'da onBackPressed artık çağrılmaz).
-     * Geri ile yapılacak bir şey varken (menü açık veya Ana Sayfa dışında) kaydedilir; yoksa
+     * Geri ile yapılacak bir şey varken (Ana Sayfa dışında) kaydedilir; yoksa
      * kaldırılır ve sistem uygulamayı normal şekilde arka plana alır.
      */
     private Object backCallback;
     private boolean backRegistered;
 
     void updateBackCallback() {
-        if (android.os.Build.VERSION.SDK_INT < 33 || current < 0 || menuOverlay == null) return;
-        boolean need = menuOpen() || current != HOME;
+        if (android.os.Build.VERSION.SDK_INT < 33 || current < 0) return;
+        boolean need = current != HOME;
         android.window.OnBackInvokedDispatcher d = getOnBackInvokedDispatcher();
         if (backCallback == null) {
             backCallback = new android.window.OnBackInvokedCallback() {
