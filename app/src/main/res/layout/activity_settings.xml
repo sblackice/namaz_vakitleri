@@ -1,8 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/settings_page"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg">
+    android:background="?attr/colBg"
+    android:orientation="vertical">
+
+    <include layout="@layout/view_header" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
     <LinearLayout
         android:id="@+id/settings_root"
@@ -11,41 +20,11 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <TextView
-            style="@style/Title"
-            android:text="@string/settings_title" />
-
-        <Button
-            android:id="@+id/btn_notify"
-            style="@style/BigButton"
-            android:layout_width="match_parent"
-            android:layout_marginBottom="10dp" />
-
-        <Button
-            android:id="@+id/btn_remind"
-            style="@style/BigButton"
-            android:layout_width="match_parent"
-            android:layout_marginBottom="10dp" />
-
         <Button
             android:id="@+id/btn_scale"
             style="@style/BigButton"
             android:layout_width="match_parent"
-            android:layout_marginBottom="10dp" />
-
-        <Button
-            android:id="@+id/btn_sound"
-            style="@style/BigButton"
-            android:layout_width="match_parent"
-            android:layout_marginBottom="10dp"
-            android:text="@string/sound_btn" />
-
-        <Button
-            android:id="@+id/btn_battery"
-            style="@style/BigButton"
-            android:layout_width="match_parent"
-            android:layout_marginBottom="16dp"
-            android:text="@string/battery_btn" />
+            android:layout_marginBottom="16dp" />
 
         <TextView
             style="@style/Title"
@@ -70,5 +49,18 @@
             android:layout_width="match_parent"
             android:layout_marginTop="12dp"
             android:text="@string/btn_back" />
+
+        <Button
+            android:id="@+id/btn_privacy"
+            style="@style/OffButton"
+            android:layout_width="match_parent"
+            android:layout_marginTop="12dp"
+            android:text="Gizlilik Politikası" />
+
+        <TextView
+            android:id="@+id/settings_version"
+            style="@style/Note"
+            android:gravity="center" />
     </LinearLayout>
-</ScrollView>
+    </ScrollView>
+</LinearLayout>

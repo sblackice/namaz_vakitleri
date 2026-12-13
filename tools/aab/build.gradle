@@ -1,0 +1,14 @@
+// Google Play için AAB (Android App Bundle) üretiminde kullanılan Google bundletool aracını,
+// bağımlılıklarıyla birlikte resmî depolardan (Google Maven ve Maven Central) indirir.
+// Kullanım: gradle -q bundletoolClasspath  -> build/bundletool.classpath dosyasını yazar.
+repositories { google(); mavenCentral() }
+configurations { bt }
+dependencies { bt 'com.android.tools.build:bundletool:1.18.3' }
+tasks.register('bundletoolClasspath') {
+  outputs.upToDateWhen { false }
+  doLast {
+    def f = file("$buildDir/bundletool.classpath"); f.parentFile.mkdirs()
+    f.text = configurations.bt.resolve().collect { it.absolutePath }.join(':')
+    println f
+  }
+}

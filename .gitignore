@@ -5,8 +5,4 @@ tools/robotest/build/
 tools/robotest/.gradle/
 tools/axt-shim/build/
 tools/axt-shim/.gradle/
-build-aab/
-
-play-yukleme-paketi/GIZLI-anahtar-yedegi/
-play-yukleme-paketi.zip
-play-paketi-3.3.zip
+__pycache__/
