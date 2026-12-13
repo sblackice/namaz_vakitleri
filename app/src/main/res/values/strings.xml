@@ -26,6 +26,15 @@
     <string name="menu_kuran">Kur\'an-ı Kerim</string>
     <string name="kuran_intro">114 sûre sırasıyla. Bir sûreye dokunun: her ayetin Arapçası, Türkçe okunuşu ve meali açılır.</string>
     <string name="kuran_search_hint">Sûre ara (ad veya numara)</string>
+    <string name="menu_namaz">Namaz Nasıl Kılınır</string>
+    <string name="namaz_intro">Beş vakit namazın kılınışı ve hangi rekâtta ne okunduğu, Diyanet İşleri Başkanlığı kaynaklarına göre (Hanefî mezhebi). Erkek ve kadın arasındaki farkları görmek için aşağıdan seçin.</string>
+    <string name="namaz_erkek">Erkek</string>
+    <string name="namaz_kadin">Kadın</string>
+    <string name="namaz_hareketler">Namazın hareketleri</string>
+    <string name="namaz_vakitler">Beş vakit namaz</string>
+    <string name="namaz_vakit_ipucu">Bir vakte dokunun: rekât rekât ne yapılıp ne okunduğu açılır.</string>
+    <string name="namaz_dualar">Duaların Arapçası ve okunuşu: Dualar</string>
+    <string name="label_okunan">Okunan</string>
     <string name="label_meal">Meali</string>
 
     <!-- Renk Teması -->

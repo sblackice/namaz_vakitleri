@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Namaz rehberinde bir kart: başlık, (varsa) görsel, anlatım ve okunanlar -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/row_normal"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/adim_baslik"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="?attr/colAccentText"
+        android:textSize="24sp"
+        android:textStyle="bold" />
+
+    <ImageView
+        android:id="@+id/adim_resim"
+        android:layout_width="match_parent"
+        android:layout_height="260dp"
+        android:layout_marginTop="8dp"
+        android:adjustViewBounds="true"
+        android:scaleType="fitCenter"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/adim_metin"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:lineSpacingMultiplier="1.1"
+        android:textColor="?attr/colText"
+        android:textSize="21sp" />
+
+    <TextView
+        android:id="@+id/adim_etiket"
+        style="@style/Label"
+        android:text="@string/label_okunan"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/adim_okunan"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:lineSpacingMultiplier="1.1"
+        android:textColor="?attr/colText"
+        android:textSize="21sp"
+        android:visibility="gone" />
+</LinearLayout>

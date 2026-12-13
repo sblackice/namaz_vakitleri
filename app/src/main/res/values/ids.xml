@@ -11,6 +11,9 @@
     <item name="menu_items" type="id" />
     <item name="menu_version" type="id" />
     <item name="menu_kuran" type="id" />
+    <item name="menu_namaz" type="id" />
+    <item name="namaz_list" type="id" />
+    <item name="namaz_dualar" type="id" />
     <item name="kuran_search" type="id" />
     <item name="kuran_list" type="id" />
     <item name="sure_besmele" type="id" />

@@ -27,8 +27,8 @@ public class MainActivity extends Activity {
     static final String EXTRA_TAB = "tab";
     static final int HOME = 0, ADHAN = 1, DAYS = 2, QIBLA = 3, DUAS = 4;
     /** Menü sayfasından açılan sayfalar ve Menü sayfasının kendisi. */
-    static final int CAMI = 5, ESMA = 6, ZIKIR = 7, TEMA = 8, MENU = 9, KURAN = 10;
-    static final int PAGE_COUNT = 11;
+    static final int CAMI = 5, ESMA = 6, ZIKIR = 7, TEMA = 8, MENU = 9, KURAN = 10, NAMAZ = 11;
+    static final int PAGE_COUNT = 12;
     static final int TAB_COUNT = 5;
 
     static final int[] TAB_IDS = {R.id.tab_home, R.id.tab_adhan, R.id.tab_days, R.id.tab_qibla,
@@ -130,6 +130,7 @@ public class MainActivity extends Activity {
                 case ZIKIR: p = new ZikirPage(this, content); break;
                 case MENU: p = new MenuPage(this, content); break;
                 case KURAN: p = new KuranPage(this, content); break;
+                case NAMAZ: p = new NamazPage(this, content); break;
                 default: p = new TemaPage(this, content); break;
             }
             Ui.scaleText(p.view, appliedScale);
