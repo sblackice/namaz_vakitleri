@@ -314,30 +314,16 @@ final class CamiPage extends Page {
         new Thread(new Runnable() {
             @Override public void run() {
                 List<Cami> res = null;
-                String error = null;
-                for (int radius : new int[] {3000, 10000}) {
-                    try {
-                        res = parse(fetch(query(la, lo, radius)), la, lo);
-                        if (res.size() >= 3) break;
-                    } catch (Exception e) {
-                        error = e.getClass().getSimpleName();
-                        res = null;
-                        break;
-                    }
-                }
+                StringBuilder errors = new StringBuilder();
+                // 1) Ana Overpass sunucusu, 2) Nominatim "cami" araması, 3) yedek Overpass sunucuları.
+                res = overpass(la, lo, new String[] {OVERPASS[0]}, errors);
+                if (res == null) res = nominatim(la, lo, errors);
                 if (res == null) {
-                    // Overpass sunucularının hiçbiri çalışmadı: Nominatim ile "cami" araması.
-                    for (double km : new double[] {3, 10}) {
-                        try {
-                            res = parseNominatim(get(nominatimUrl(la, lo, km)), la, lo);
-                            error = null;
-                            if (res.size() >= 3) break;
-                        } catch (Exception e) {
-                            if (res == null) error = e.getClass().getSimpleName();
-                            break;
-                        }
-                    }
+                    String[] yedek = new String[OVERPASS.length - 1];
+                    System.arraycopy(OVERPASS, 1, yedek, 0, yedek.length);
+                    res = overpass(la, lo, yedek, errors);
                 }
+                String error = res == null ? errors.toString() : null;
                 final List<Cami> result = res;
                 final String err = error;
                 handler.post(new Runnable() {
@@ -349,9 +335,45 @@ final class CamiPage extends Page {
         }, "cami-arama").start();
     }
 
-    private static String fetch(String q) throws Exception {
+    /** Önce 3 km, az cami çıkarsa 10 km çevrede Overpass araması; başaramazsa null. */
+    private static List<Cami> overpass(double la, double lo, String[] servers, StringBuilder errors) {
+        List<Cami> res = null;
+        for (int radius : new int[] {3000, 10000}) {
+            try {
+                res = parse(fetch(query(la, lo, radius), servers), la, lo);
+                if (res.size() >= 3) break;
+            } catch (Exception e) {
+                errors.append(errors.length() > 0 ? ", " : "").append("O:").append(why(e));
+                break;
+            }
+        }
+        return res;
+    }
+
+    private static List<Cami> nominatim(double la, double lo, StringBuilder errors) {
+        List<Cami> res = null;
+        for (double km : new double[] {3, 10}) {
+            try {
+                res = parseNominatim(get(nominatimUrl(la, lo, km)), la, lo);
+                if (res.size() >= 3) break;
+            } catch (Exception e) {
+                errors.append(errors.length() > 0 ? ", " : "").append("N:").append(why(e));
+                break;
+            }
+        }
+        return res;
+    }
+
+    /** Hata için kısa açıklama (ekranda gösterilir, sorun bulmayı kolaylaştırır). */
+    static String why(Exception e) {
+        String m = e.getMessage();
+        if (m != null && m.startsWith("HTTP ")) return m;
+        return e.getClass().getSimpleName();
+    }
+
+    private static String fetch(String q, String[] servers) throws Exception {
         Exception last = null;
-        for (String server : OVERPASS) {
+        for (String server : servers) {
             HttpURLConnection c = null;
             try {
                 c = (HttpURLConnection) new URL(server).openConnection();
@@ -489,7 +511,8 @@ final class CamiPage extends Page {
         list.removeAllViews();
         if (res == null) {
             status.setText("Camiler yüklenemedi. İnternet bağlantınızı kontrol edip “Yenile”ye "
-                    + "dokunun ya da aşağıdaki düğmeyle Google Haritalar'da arayın.");
+                    + "dokunun ya da aşağıdaki düğmeyle Google Haritalar'da arayın."
+                    + (error == null || error.isEmpty() ? "" : " (Hata: " + error + ")"));
             return;
         }
         int n = Math.min(MAX_ON_MAP, res.size());
