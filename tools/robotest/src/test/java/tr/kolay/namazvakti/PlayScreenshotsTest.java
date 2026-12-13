@@ -61,22 +61,17 @@ public class PlayScreenshotsTest {
         TestUtil.screenshot(a, "play-1-ana-sayfa");
         a.findViewById(R.id.tab_adhan).performClick();
         TestUtil.screenshot(a, "play-3-ezan");
-        // Aşağı kaydırılmış hâli: ezan ve bildirim sesi seçenekleri
-        android.widget.ScrollView sv = (android.widget.ScrollView) a.findViewById(R.id.adhan_page)
-                .findViewById(R.id.adhan_rows).getParent().getParent();
-        View title = a.findViewById(R.id.notif_title);
-        TestUtil.layout(a);
-        sv.scrollTo(0, ((View) title.getParent()).getTop() + title.getTop() - 460);
-        TestUtil.screenshot(a, "play-3b-ezan-bildirim-sesleri");
-        sv.scrollTo(0, 0);
+        menu(a, R.id.menu_namaz);
+        TestUtil.screenshot(a, "play-4-namaz-nasil-kilinir");
+        menu(a, R.id.menu_kuran);
+        TestUtil.screenshot(a, "play-5-kuran");
+        menu(a, R.id.menu_imsakiye);
+        a.findViewById(R.id.imsakiye_ramazan).performClick();
+        TestUtil.screenshot(a, "play-6-ramazan-imsakiyesi");
+        menu(a, R.id.menu_abdest);
+        TestUtil.screenshot(a, "play-7-abdest");
         a.findViewById(R.id.tab_days).performClick();
-        TestUtil.screenshot(a, "play-4-dini-gunler");
-        a.findViewById(R.id.tab_duas).performClick();
-        TestUtil.screenshot(a, "play-5-dualar");
-        menu(a, R.id.menu_esma);
-        TestUtil.screenshot(a, "play-6-esmaul-husna");
-        menu(a, R.id.menu_zikir);
-        TestUtil.screenshot(a, "play-7-zikirmatik");
+        TestUtil.screenshot(a, "play-8-dini-gunler");
     }
 
     @Test

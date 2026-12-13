@@ -1,13 +1,13 @@
 # Gizlilik Politikası — Namaz Vakitleri
 
-Son güncelleme: 7 Aralık 2026
+Son güncelleme: 13 Aralık 2026
 
 Kısaca: Uygulamada hesap, reklam, analiz (istatistik) veya takip aracı yoktur. Geliştiricinin bir sunucusu yoktur; uygulama geliştiriciye hiçbir veri göndermez.
 
 ## 1. Konum
 - Namaz vakitleri ve Kıble yönü: Konumunuzu kullanmayı seçerseniz yaklaşık konumunuz yalnızca telefonunuzda vakitleri ve Kıble açısını hesaplamak için kullanılır ve telefonda saklanır. Hiçbir yere gönderilmez.
 - Otomatik konum: Açarsanız uygulama yalnızca ekrandayken konumunuza bakar. Arka planda konum okunmaz.
-- En Yakın Cami (isteğe bağlı): Bu sayfayı açtığınızda konumunuzun koordinatları, çevredeki camileri bulmak için OpenStreetMap'in Overpass sunucularına (overpass-api.de, overpass.kumi.systems) gönderilir. Harita görüntüleri tile.openstreetmap.org'dan indirilir. Bu sunucular, internetteki her bağlantıda olduğu gibi IP adresinizi görebilir; kendi gizlilik kuralları geçerlidir.
+- En Yakın Cami (isteğe bağlı): Bu sayfayı açtığınızda konumunuzun koordinatları, çevredeki camileri bulmak için OpenStreetMap verisi sunan Overpass ve Nominatim sunucularına (overpass-api.de, overpass.kumi.systems, maps.mail.ru ve nominatim.openstreetmap.org) gönderilir. Harita görüntüleri tile.openstreetmap.org'dan indirilir. Bu sunucular, internetteki her bağlantıda olduğu gibi IP adresinizi görebilir; kendi gizlilik kuralları geçerlidir.
 - "Yol tarifi" düğmesine dokunursanız seçtiğiniz caminin konumu Google Haritalar'a aktarılır.
 
 ## 2. Telefonda kalan bilgiler

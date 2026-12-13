@@ -217,9 +217,31 @@ final class ImsakiyePage extends Page {
             if (i < h.length - 1) clp.rightMargin = Math.max(1, Ui.dp(activity, 1));
             tv.setLayoutParams(clp);
             if (tur != BASLIK && (i == 2 || i == 6)) tv.setTypeface(Typeface.DEFAULT_BOLD);
+            if (ramazan && i == 6) iftarVurgusu(tv, tur);
             row.addView(tv);
         }
         return row;
+    }
+
+    /** Ramazan'da İftar sütunu: tema renginde zemin, kalın ve renkli yazı. */
+    private void iftarVurgusu(TextView tv, int tur) {
+        if (tur == BUGUN) return; // bugünün satırı zaten tam renkli
+        int vurgu = Ui.color(activity, R.attr.colAccent);
+        if (tur == BASLIK) {
+            tv.setBackgroundColor(vurgu);
+            tv.setTextColor(Ui.color(activity, R.attr.colOnAccent));
+        } else {
+            tv.setBackgroundColor(karistir(Ui.color(activity, R.attr.colSurface), vurgu, 0.30f));
+            tv.setTextColor(Ui.color(activity, R.attr.colAccentText));
+        }
+        tv.setTypeface(Typeface.DEFAULT_BOLD);
+    }
+
+    static int karistir(int a, int b, float t) {
+        int r = Math.round(((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
+        int g = Math.round(((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
+        int bl = Math.round((a & 255) * (1 - t) + (b & 255) * t);
+        return 0xFF000000 | (r << 16) | (g << 8) | bl;
     }
 
     /** Tek satırlık hücre; yazı boyu sütuna sığacak kadar küçültülür (harfler taşmaz, kaymaz). */

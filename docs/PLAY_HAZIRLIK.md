@@ -1,4 +1,4 @@
-# Google Play'e yükleme rehberi — Namaz Vakitleri 3.3
+# Google Play'e yükleme rehberi — Namaz Vakitleri 3.4 (sürüm kodu 16)
 
 Bu rehber, Play Console'da doldurulacak her alanı sırayla verir. Metinlerin çoğu kopyala-yapıştır içindir.
 "**Sizin**" yazan adımlar yalnızca hesap sahibinin yapabileceği işlerdir.
@@ -7,16 +7,16 @@ Bu rehber, Play Console'da doldurulacak her alanı sırayla verir. Metinlerin ç
 
 | Ne | Dosya | Play'in şartı |
 |---|---|---|
-| Uygulama paketi (AAB) | `dist/NamazVakitleri-3.3.aab` | Yeni uygulamalar AAB ile yüklenir; Android 16 (API 36) hedefli — tamam |
+| Uygulama paketi (AAB) | `dist/NamazVakitleri-3.4.aab` | Yeni uygulamalar AAB ile yüklenir; Android 16 (API 36) hedefli — tamam |
 | Uygulama simgesi | `docs/play/simge-512.png` | 512×512, 32-bit PNG, en fazla 1 MB — tamam (300 KB) |
 | Tanıtım görseli | `docs/play/tanitim-1024x500.png` | 1024×500, 24-bit PNG (alfasız) — tamam |
 | Telefon ekran görüntüleri (8 adet) | `docs/play/ekran-*.png` | 1080×2340, oran 2,17 (en fazla 2,3), alfasız, en az 2 adet — tamam |
-| Kısa açıklama | `docs/play/kisa-aciklama.txt` | En fazla 80 karakter — 79 |
-| Uzun açıklama | `docs/play/tam-aciklama.txt` | En fazla 4000 karakter — 1523 |
+| Kısa açıklama | `docs/play/kisa-aciklama.txt` | En fazla 80 karakter — 76 |
+| Uzun açıklama | `docs/play/tam-aciklama.txt` | En fazla 4000 karakter — yaklaşık 2570 |
 | Sürüm notu | `docs/play/surum-notlari.txt` | — |
 | Test daveti mesajı | `docs/play/test-davet-mesaji.txt` | 12 test kullanıcısı için |
-| Gizlilik politikası | https://github.com/sblackice/namaz_vakitleri/blob/claude/wizardly-cray-z8tcp1/docs/GIZLILIK.md | Uygulamada da var: Diğer Ayarlar → Gizlilik Politikası |
-| Yükleme (imza) anahtarı | `keystore/imza.jks` (depoda değil; size ayrıca verildi) | Saklayın; kaybolursa güncelleme yüklemek zorlaşır |
+| Gizlilik politikası | https://github.com/sblackice/namaz_vakitleri/blob/claude/intelligent-shannon-b35yjm/docs/GIZLILIK.md | Uygulamada da var: Diğer Ayarlar → Gizlilik Politikası. Depo herkese açık olduğu için bağlantı girişsiz açılır. |
+| Yükleme (imza) anahtarı | `yukleme.jks` + `sifre.txt` (depoda değil; pakette `GIZLI-anahtar` klasöründe) | Saklayın; kaybolursa güncelleme yüklemek zorlaşır |
 
 Görsel kuralları: https://support.google.com/googleplay/android-developer/answer/9866151
 
@@ -47,6 +47,7 @@ Görsel kuralları: https://support.google.com/googleplay/android-developer/answ
 |---|---|
 | Gizlilik politikası | Yukarıdaki GitHub adresi |
 | Reklamlar | **Hayır**, uygulamada reklam yok |
+| Uygulama içi satın alma / abonelik | **Yok** — uygulama tamamen ücretsiz; Play Console'da ürün veya abonelik oluşturmayın |
 | Uygulama erişimi | **Tüm işlevler özel erişim olmadan kullanılabilir** (giriş/üyelik yok) |
 | İçerik derecelendirmesi | Anket → kategori **"Diğer tüm uygulama türleri"**. Şiddet, cinsellik, küfür, uyuşturucu, kumar: **Hayır**. Kullanıcılar birbiriyle iletişim kuruyor mu: **Hayır**. Konumu diğer kullanıcılarla paylaşıyor mu: **Hayır**. Dijital satın alma: **Hayır**. |
 | Hedef kitle | **13–15, 16–17, 18 ve üzeri**. (13 yaş altını seçmek "Aileler" politikasının ek şartlarını getirir.) |
@@ -63,7 +64,7 @@ Kural: Yalnızca telefonda işlenip dışarı gönderilmeyen veri "toplanan" say
 
 - **Uygulama kullanıcı verisi topluyor veya paylaşıyor mu?** **Evet** — tek neden "En Yakın Cami" sayfası.
   - Vakitler, kıble ve otomatik konum için konum telefonda kalır (bildirilmez).
-  - En Yakın Cami sayfası açılınca konum koordinatları OpenStreetMap Overpass sunucusuna gönderilir.
+  - En Yakın Cami sayfası açılınca konum koordinatları OpenStreetMap verisi sunan sunuculara (Overpass, Nominatim) gönderilir.
 - **Aktarılan veriler şifreleniyor mu?** **Evet** (HTTPS)
 - **Kullanıcılar veri silinmesini isteyebilir mi?** Geliştirici veri saklamaz; uygulama kaldırılınca her şey silinir.
 - **Veri türü:** Konum → **Yaklaşık konum** ve **Kesin konum**
@@ -97,8 +98,8 @@ ve kısa bir tanıtım videosu bağlantısı vermelidir. (https://support.google
 1. **Test → Kapalı test → Kanal oluştur.**
 2. **Test kullanıcıları:** e-posta listesi oluşturup 12+ Gmail adresi ekleyin.
 3. **Yeni sürüm oluştur:**
-   - **Play Uygulama İmzalama**'yı kabul edin. Google uygulama imza anahtarını kendisi saklar; `imza.jks` sizin **yükleme anahtarınız** olur.
-   - `dist/NamazVakitleri-3.3.aab` dosyasını yükleyin.
+   - **Play Uygulama İmzalama**'yı kabul edin. Google uygulama imza anahtarını kendisi saklar; `yukleme.jks` sizin **yükleme anahtarınız** olur.
+   - `dist/NamazVakitleri-3.4.aab` dosyasını yükleyin.
    - Sürüm notu: `docs/play/surum-notlari.txt`
 4. **Ülkeler:** Türkiye (isteğe göre diğerleri).
 5. Test bağlantısını kopyalayıp `docs/play/test-davet-mesaji.txt` içine koyun ve 12 kişiye gönderin.
@@ -117,6 +118,9 @@ ve kısa bir tanıtım videosu bağlantısı vermelidir. (https://support.google
 | Gizlilik politikası (uygulama içi + internet) | Tamam |
 | Reklam / izleme / hesap | Yok |
 | Ses dosyaları | 3 ezan: depo sahibinin verdiği, telifsiz olduğu bildirilen kayıtlar. 3 bildirim sesi (Zil, Üç nota, Damla): uygulama için sıfırdan sentezlendi (`tools/bildirim_sesleri_uret.py`), telif sorunu yok. Esmâ-ül Hüsnâ: yapay zekâ ile üretildi. |
+| Dini içerik | Kur'an meali, namaz, abdest, gusül ve 32 farz bilgileri Diyanet İşleri Başkanlığı yayınlarından alındı; kaynak her sayfada yazılı |
+| Görseller | Namaz ve abdest resimleri yapay zekâ ile çizildi; sayfalarda ve mağaza açıklamasında belirtildi |
+| Reklam SDK'sı / Play Faturalandırma | Yok (izinler arasında BILLING ve AD_ID yok — AAB içinden kontrol edildi) |
 
 ## 8. Yayımlamadan önce son kontroller (**Sizin**)
 

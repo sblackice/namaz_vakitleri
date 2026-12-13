@@ -37,7 +37,7 @@ $BT validate --bundle="$OUT/$NAME.aab" >/dev/null
 
 echo "6/6 İmza (yükleme anahtarı)"
 jarsigner -keystore "$KS" -storepass "${KS_PASS:-kolaynamaz}" -sigalg SHA256withRSA -digestalg SHA-256 \
-  "$OUT/$NAME.aab" kolay >/dev/null
+  "$OUT/$NAME.aab" "${KS_ALIAS:-kolay}" >/dev/null
 jarsigner -verify "$OUT/$NAME.aab" >/dev/null
 mkdir -p dist && rm -f dist/NamazVakitleri*.aab dist/KolayNamazVakti*.aab && cp "$OUT/$NAME.aab" dist/
 echo "Hazır: dist/$NAME.aab"

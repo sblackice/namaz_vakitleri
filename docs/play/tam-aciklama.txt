@@ -1,4 +1,4 @@
-Namaz Vakitleri, büyük yazısı ve sade ekranıyla herkesin, özellikle yaşlıların rahatça kullanabileceği bir namaz vakti uygulamasıdır. Reklam, üyelik ve takip yoktur.
+Namaz Vakitleri, büyük yazısı ve sade ekranıyla herkesin, özellikle yaşlıların rahatça kullanabileceği bir namaz vakti uygulamasıdır. Reklam, uygulama içi satın alma, üyelik ve takip yoktur; tamamen ücretsizdir.
 
 ★ Namaz vakitleri
 Türkiye'nin 81 ili ve 973 ilçesi için vakitler internet olmadan telefonda hesaplanır. Sıradaki vakte kalan süre büyük yazıyla sayılır; günün altı vakti tek ekranda görünür.
@@ -15,6 +15,21 @@ Seccade üzerinde Kâbe yönünü gösteren ok. Kıble'ye döndüğünüzde habe
 ★ Dini gün ve geceler
 Kandiller, bayramlar ve mübarek geceler tarih sırasıyla, kaç gün kaldığı ve kısa bilgileriyle.
 
+★ Kur'an-ı Kerim
+114 sûrenin tamamı: her ayetin Arapçası, Türkçe okunuşu ve meali. Sûre adı veya numarasıyla arama.
+
+★ Namaz nasıl kılınır
+Beş vakit namaz ve vitir, rekât rekât: ne zaman ne okunur, nasıl durulur. Erkek ve kadın için ayrı resimli anlatım.
+
+★ Abdest, gusül ve teyemmüm
+Abdest adım adım ve resimli; guslün ve teyemmümün farzları ve yapılışı.
+
+★ 32 Farz
+İmanın, İslam'ın, namazın, abdestin, guslün ve teyemmümün farzları.
+
+★ İmsakiye
+Seçtiğiniz şehir için aylık vakit çizelgesi ve Ramazan imsakiyesi: iftar saatleri belirgin, Kadir Gecesi işaretli.
+
 ★ Namazda okunan dualar
 Fâtiha'dan başlayarak sırayla: Arapça yazılış, Türkçe okunuş ve anlam.
 
@@ -29,5 +44,7 @@ Hedef belirleyin; hedefe gelince sayaç durur, telefon titrer, onay verirseniz d
 • Her gün değişen Günün Hadisi (Buhârî ve Müslim)
 • 7 renk teması ve 3 yazı boyutu
 • Ana ekran bileşeni (widget)
+
+Bilgiler Diyanet İşleri Başkanlığı yayınlarından alınmıştır (Hanefî mezhebine göre). Namaz ve abdest resimleri yapay zekâ ile çizilmiştir.
 
 Not: Vakitler astronomik hesapla bulunur; Diyanet takviminden bir iki dakikalık farklar olabilir. Her vakit için dakika düzeltmesi yapabilirsiniz. Esmâ-ül Hüsnâ seslendirmesi yapay zekâ ile üretilmiştir.

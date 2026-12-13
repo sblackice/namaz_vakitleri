@@ -41,7 +41,7 @@ if [ ! -f "$KS" ]; then
     -alias kolay -keyalg RSA -keysize 3072 -validity 10000 \
     -dname "CN=Namaz Vakitleri" >/dev/null 2>&1
 fi
-apksigner sign --ks "$KS" --ks-pass "pass:${KS_PASS:-kolaynamaz}" --ks-key-alias kolay \
+apksigner sign --ks "$KS" --ks-pass "pass:${KS_PASS:-kolaynamaz}" --ks-key-alias "${KS_ALIAS:-kolay}" \
   --out "$OUT/$NAME.apk" "$OUT/aligned.apk"
 apksigner verify "$OUT/$NAME.apk"
 # dist/ klasöründe yalnızca son sürüm durur (eski sürüm dosyaları silinir).
