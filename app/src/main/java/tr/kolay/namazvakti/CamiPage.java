@@ -43,7 +43,8 @@ import org.json.JSONObject;
  * En Yakın Cami: bulunduğunuz yerin çevresindeki camileri haritada ve listede gösterir.
  * Bir camiye dokununca "Yol Tarifi" ile Google Haritalar açılır ve yolu tarif eder.
  *
- * Veri: OpenStreetMap (amenity=place_of_worship + religion=muslim), Overpass API ile.
+ * Veri: OpenStreetMap (amenity=place_of_worship + religion=muslim), Overpass API ile; Overpass
+ * sunucuları cevap vermezse OpenStreetMap Nominatim aramasıyla ("cami").
  * Harita: Leaflet 1.9.4 (assets/harita, BSD-2) ve OpenStreetMap harita karoları.
  * Bu sayfa uygulamanın internet kullanan tek bölümüdür.
  */
@@ -53,7 +54,9 @@ final class CamiPage extends Page {
     static final String[] OVERPASS = {
         "https://overpass-api.de/api/interpreter",
         "https://overpass.kumi.systems/api/interpreter",
+        "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     };
+    static final String NOMINATIM = "https://nominatim.openstreetmap.org/search";
     private static final long LOCATION_TIMEOUT_MS = 20000;
     private static final int MAX_ON_MAP = 40;
     private static final int MAX_IN_LIST = 10;
@@ -322,6 +325,19 @@ final class CamiPage extends Page {
                         break;
                     }
                 }
+                if (res == null) {
+                    // Overpass sunucularının hiçbiri çalışmadı: Nominatim ile "cami" araması.
+                    for (double km : new double[] {3, 10}) {
+                        try {
+                            res = parseNominatim(get(nominatimUrl(la, lo, km)), la, lo);
+                            error = null;
+                            if (res.size() >= 3) break;
+                        } catch (Exception e) {
+                            if (res == null) error = e.getClass().getSimpleName();
+                            break;
+                        }
+                    }
+                }
                 final List<Cami> result = res;
                 final String err = error;
                 handler.post(new Runnable() {
@@ -339,8 +355,8 @@ final class CamiPage extends Page {
             HttpURLConnection c = null;
             try {
                 c = (HttpURLConnection) new URL(server).openConnection();
-                c.setConnectTimeout(15000);
-                c.setReadTimeout(25000);
+                c.setConnectTimeout(8000);
+                c.setReadTimeout(22000);
                 c.setRequestMethod("POST");
                 c.setDoOutput(true);
                 c.setRequestProperty("User-Agent", USER_AGENT);
@@ -355,7 +371,10 @@ final class CamiPage extends Page {
                 int n;
                 while ((n = in.read(b)) > 0) buf.write(b, 0, n);
                 in.close();
-                return buf.toString("UTF-8");
+                String body = buf.toString("UTF-8");
+                // Bazı sunucular arıza hâlinde de "200" ile HTML hata sayfası döndürür.
+                if (!looksLikeOverpassJson(body)) throw new java.io.IOException("Geçersiz cevap");
+                return body;
             } catch (Exception e) {
                 last = e;
             } finally {
@@ -363,6 +382,58 @@ final class CamiPage extends Page {
             }
         }
         throw last;
+    }
+
+    static boolean looksLikeOverpassJson(String body) {
+        String t = body.trim();
+        return t.startsWith("{") && t.contains("\"elements\"");
+    }
+
+    /** Konumun çevresinde (yaklaşık km yarıçaplı kare) Nominatim "cami" araması. */
+    static String nominatimUrl(double lat, double lon, double km) {
+        double dLat = km / 111.0, dLon = km / (111.0 * Math.max(0.2, Math.cos(Math.toRadians(lat))));
+        return NOMINATIM + "?q=cami&format=jsonv2&limit=40&bounded=1&accept-language=tr&viewbox="
+                + String.format(Locale.US, "%.5f,%.5f,%.5f,%.5f", lon - dLon, lat + dLat, lon + dLon, lat - dLat);
+    }
+
+    private static String get(String url) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        try {
+            c.setConnectTimeout(8000);
+            c.setReadTimeout(20000);
+            c.setRequestProperty("User-Agent", USER_AGENT);
+            if (c.getResponseCode() != 200) throw new java.io.IOException("HTTP " + c.getResponseCode());
+            InputStream in = c.getInputStream();
+            ByteArrayOutputStream buf = new ByteArrayOutputStream();
+            byte[] b = new byte[8192];
+            int n;
+            while ((n = in.read(b)) > 0) buf.write(b, 0, n);
+            in.close();
+            return buf.toString("UTF-8");
+        } finally {
+            c.disconnect();
+        }
+    }
+
+    /** Nominatim cevabından yalnızca ibadet yerlerini alır, mesafeye göre sıralar. */
+    static List<Cami> parseNominatim(String json, double lat, double lon) throws JSONException {
+        List<Cami> out = new ArrayList<Cami>();
+        JSONArray arr = new JSONArray(json);
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject e = arr.getJSONObject(i);
+            if (!"place_of_worship".equals(e.optString("type"))) continue;
+            double la = Double.parseDouble(e.optString("lat", "NaN"));
+            double lo = Double.parseDouble(e.optString("lon", "NaN"));
+            if (Double.isNaN(la) || Double.isNaN(lo)) continue;
+            String name = e.optString("name", "").trim();
+            if (name.length() == 0) name = "Cami (adı girilmemiş)";
+            if (name.length() > 80) name = name.substring(0, 80);
+            out.add(new Cami(name, la, lo, (int) Math.round(distance(lat, lon, la, lo))));
+        }
+        Collections.sort(out, new Comparator<Cami>() {
+            @Override public int compare(Cami x, Cami y) { return Integer.compare(x.metre, y.metre); }
+        });
+        return out;
     }
 
     /** Overpass cevabını mesafeye göre sıralı cami listesine çevirir. */

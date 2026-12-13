@@ -44,11 +44,21 @@
   }
 
   function camiSimgesi() {
-    var svg = '<svg width="40" height="48" viewBox="0 0 40 48" xmlns="http://www.w3.org/2000/svg">'
-      + '<path d="M20 47 C20 47 3 28 3 17 A17 17 0 0 1 37 17 C37 28 20 47 20 47 Z" fill="' + renk + '" stroke="#fff" stroke-width="2.5"/>'
-      + '<path d="M11 24 H29 V27 H11 Z M12 23.5 A8 8 0 0 1 28 23.5 Z M19.2 8 H20.8 V13 H19.2 Z" fill="#fff"/>'
+    // Tema renginde iğne; içinde beyaz cami silüeti (kubbe, alem ve iki minare).
+    var svg = '<svg width="44" height="54" viewBox="0 0 44 54" xmlns="http://www.w3.org/2000/svg">'
+      + '<path d="M22 53 C22 53 3 32 3 20 A19 19 0 0 1 41 20 C41 32 22 53 22 53 Z" fill="' + renk + '" stroke="#fff" stroke-width="2.5"/>'
+      + '<g fill="#fff">'
+      + '<path d="M10 29 H34 V31 H10 Z"/>'
+      + '<path d="M14 22 H30 V29 H14 Z"/>'
+      + '<path d="M14.3 22.3 A7.7 7.7 0 0 1 29.7 22.3 Z"/>'
+      + '<path d="M21.4 11.8 H22.6 V14.8 H21.4 Z"/>'
+      + '<circle cx="22" cy="10.6" r="1.4"/>'
+      + '<path d="M9.2 29 V15.5 L10.5 11.5 L11.8 15.5 V29 Z"/>'
+      + '<path d="M32.2 29 V15.5 L33.5 11.5 L34.8 15.5 V29 Z"/>'
+      + '</g>'
+      + '<path d="M20.2 29 V25.6 A1.8 1.8 0 0 1 23.8 25.6 V29 Z" fill="' + renk + '"/>'
       + '</svg>';
-    return L.divIcon({className: 'cami-isaret', html: svg, iconSize: [40, 48], iconAnchor: [20, 47], popupAnchor: [0, -42]});
+    return L.divIcon({className: 'cami-isaret', html: svg, iconSize: [44, 54], iconAnchor: [22, 53], popupAnchor: [0, -46]});
   }
 
   function baslat(enlem, boylam, r) {

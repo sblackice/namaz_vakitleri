@@ -52,4 +52,26 @@ public class CamiTest {
         assertTrue(q, q.contains("around:3000,41.000000,29.000000"));
         assertTrue(q, q.contains("out center"));
     }
+
+    @Test
+    public void bozukSunucuCevabiReddedilirNominatimYedegiCalisir() throws Exception {
+        org.junit.Assert.assertFalse(CamiPage.looksLikeOverpassJson(
+                "<?xml version=\"1.0\"?><html><body>Error: runtime error</body></html>"));
+        org.junit.Assert.assertTrue(CamiPage.looksLikeOverpassJson("{\"version\":0.6,\"elements\":[]}"));
+
+        String url = CamiPage.nominatimUrl(39.92, 32.85, 3);
+        org.junit.Assert.assertTrue(url.startsWith(CamiPage.NOMINATIM + "?q=cami&format=jsonv2"));
+        org.junit.Assert.assertTrue(url.contains("bounded=1"));
+
+        String json = "[{\"name\":\"Uzak Camii\",\"lat\":\"39.9300\",\"lon\":\"32.8500\","
+                + "\"category\":\"amenity\",\"type\":\"place_of_worship\"},"
+                + "{\"name\":\"Cami Sokak\",\"lat\":\"39.9201\",\"lon\":\"32.8501\","
+                + "\"category\":\"highway\",\"type\":\"residential\"},"
+                + "{\"name\":\"Yakın Cami\",\"lat\":\"39.9210\",\"lon\":\"32.8500\","
+                + "\"category\":\"amenity\",\"type\":\"place_of_worship\"}]";
+        java.util.List<CamiPage.Cami> l = CamiPage.parseNominatim(json, 39.92, 32.85);
+        org.junit.Assert.assertEquals(2, l.size()); // sokak alınmaz
+        org.junit.Assert.assertEquals("Yakın Cami", l.get(0).ad);
+        org.junit.Assert.assertEquals("Uzak Camii", l.get(1).ad);
+    }
 }
