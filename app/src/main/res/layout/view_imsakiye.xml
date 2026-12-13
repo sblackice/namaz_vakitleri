@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- İmsakiye: Aylık / Ramazan seçimi ve önceki-sonraki gezinme -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/imsakiye_aylik"
+            style="@style/BigButton"
+            android:layout_width="0dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:text="@string/imsakiye_aylik" />
+
+        <Button
+            android:id="@+id/imsakiye_ramazan"
+            style="@style/BigButton"
+            android:layout_width="0dp"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:text="@string/imsakiye_ramazan" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/imsakiye_onceki"
+            style="@style/BigButton"
+            android:layout_width="72dp"
+            android:contentDescription="@string/imsakiye_onceki"
+            android:text="◀" />
+
+        <TextView
+            android:id="@+id/imsakiye_baslik"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:textColor="?attr/colAccentText"
+            android:textSize="21sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/imsakiye_sonraki"
+            style="@style/BigButton"
+            android:layout_width="72dp"
+            android:contentDescription="@string/imsakiye_sonraki"
+            android:text="▶" />
+    </LinearLayout>
+</LinearLayout>

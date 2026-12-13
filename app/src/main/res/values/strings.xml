@@ -34,6 +34,18 @@
     <string name="namaz_vakitler">Beş vakit namaz</string>
     <string name="namaz_vakit_ipucu">Bir vakte dokunun: rekât rekât ne yapılıp ne okunduğu açılır.</string>
     <string name="namaz_dualar">Duaların Arapçası ve okunuşu: Dualar</string>
+    <string name="menu_abdest">Abdest ve Gusül</string>
+    <string name="menu_farz">32 Farz</string>
+    <string name="menu_imsakiye">İmsakiye</string>
+    <string name="abdest_intro">Abdest, gusül (boy abdesti) ve teyemmüm adım adım. Bilgiler Diyanet İşleri Başkanlığı\'nın İslam İlmihali\'nden alınmıştır.</string>
+    <string name="farz_intro">İlmihallerde “32 farz” diye bir arada öğretilen farzlar: imanın 6, İslam\'ın 5, namazın 12, abdestin 4, guslün 3 ve teyemmümün 2 farzı.</string>
+    <string name="imsakiye_aylik">Aylık</string>
+    <string name="imsakiye_ramazan">Ramazan</string>
+    <string name="imsakiye_onceki">Önceki</string>
+    <string name="imsakiye_sonraki">Sonraki</string>
+    <string name="imsakiye_konum_yok">İmsakiye için önce şehrinizi seçin.</string>
+    <string name="imsakiye_sehir_sec">Şehir seç</string>
+    <string name="imsakiye_not">Vakitler bu uygulamanın seçili şehir için hesapladığı vakitlerdir; ana ekrandaki vakitlerle aynıdır. Bugün renkli gösterilir. Ramazan 1447–1451 (2026–2030) başlangıç ve bayram tarihleri Diyanet\'in yayımladığı tarihlerdir; diğer yıllar hesaptır ve 1 gün farklı olabilir.</string>
     <string name="label_okunan">Okunan</string>
     <string name="label_meal">Meali</string>
 

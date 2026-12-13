@@ -21,4 +21,10 @@
     <item name="menu_esma" type="id" />
     <item name="menu_zikir" type="id" />
     <item name="menu_tema" type="id" />
+    <item name="menu_abdest" type="id" />
+    <item name="menu_farz" type="id" />
+    <item name="menu_imsakiye" type="id" />
+    <item name="abdest_list" type="id" />
+    <item name="farz_list" type="id" />
+    <item name="imsakiye_list" type="id" />
 </resources>
