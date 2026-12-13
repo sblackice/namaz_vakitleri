@@ -12,12 +12,12 @@ import android.widget.TextView;
  * Buradaki her satır kendi sayfasını açar; o sayfada "geri" ile bu menüye dönülür.
  */
 final class MenuPage extends Page {
-    static final int[] IDS = {R.id.menu_cami, R.id.menu_esma, R.id.menu_zikir, R.id.menu_tema};
-    static final int[] PAGES = {MainActivity.CAMI, MainActivity.ESMA, MainActivity.ZIKIR,
+    static final int[] IDS = {R.id.menu_kuran, R.id.menu_cami, R.id.menu_esma, R.id.menu_zikir, R.id.menu_tema};
+    static final int[] PAGES = {MainActivity.KURAN, MainActivity.CAMI, MainActivity.ESMA, MainActivity.ZIKIR,
             MainActivity.TEMA};
-    private static final int[] LABELS = {R.string.menu_cami, R.string.menu_esma,
+    private static final int[] LABELS = {R.string.menu_kuran, R.string.menu_cami, R.string.menu_esma,
             R.string.menu_zikir, R.string.menu_tema};
-    private static final int[] ICONS = {R.drawable.ic_cami, R.drawable.ic_esma,
+    private static final int[] ICONS = {R.drawable.ic_kuran, R.drawable.ic_cami, R.drawable.ic_esma,
             R.drawable.ic_zikir, R.drawable.ic_tema};
 
     MenuPage(final MainActivity a, ViewGroup parent) {

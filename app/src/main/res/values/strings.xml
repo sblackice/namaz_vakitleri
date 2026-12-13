@@ -23,6 +23,10 @@
     <string name="menu_esma">Esmâ-ül Hüsnâ</string>
     <string name="menu_zikir">Zikirmatik</string>
     <string name="menu_tema">Renk Teması</string>
+    <string name="menu_kuran">Kur\'an-ı Kerim</string>
+    <string name="kuran_intro">114 sûre sırasıyla. Bir sûreye dokunun: her ayetin Arapçası, Türkçe okunuşu ve meali açılır.</string>
+    <string name="kuran_search_hint">Sûre ara (ad veya numara)</string>
+    <string name="label_meal">Meali</string>
 
     <!-- Renk Teması -->
     <string name="tema_intro">Uygulamanın renklerini seçin. Dokunduğunuz tema hemen uygulanır.</string>

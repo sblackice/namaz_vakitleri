@@ -77,7 +77,7 @@ public class MenuTest {
         ShadowLooper.idleMainLooper();
 
         LinearLayout items = (LinearLayout) a.findViewById(R.id.menu_items);
-        String[] labels = {"En Yakın Cami", "Esmâ-ül Hüsnâ", "Zikirmatik", "Renk Teması"};
+        String[] labels = {"Kur'an-ı Kerim", "En Yakın Cami", "Esmâ-ül Hüsnâ", "Zikirmatik", "Renk Teması"};
         assertEquals(labels.length, items.getChildCount());
         for (int i = 0; i < labels.length; i++) {
             assertEquals(labels[i], ((TextView) items.getChildAt(i).findViewById(R.id.menu_label))

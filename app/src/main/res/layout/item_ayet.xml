@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bir ayet: numara, Arapça (sağdan sola), Türkçe okunuş, meal, varsa dipnot -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="16dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="4dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/row_normal"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/ayet_no"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="?attr/colAccentText"
+            android:textSize="19sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/ayet_arapca"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="start"
+            android:lineSpacingMultiplier="1.45"
+            android:textColor="?attr/colText"
+            android:textDirection="rtl"
+            android:textIsSelectable="false"
+            android:textSize="28sp" />
+
+        <TextView
+            style="@style/Label"
+            android:text="@string/label_reading" />
+
+        <TextView
+            android:id="@+id/ayet_okunus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:lineSpacingMultiplier="1.1"
+            android:textColor="?attr/colText"
+            android:textSize="20sp" />
+
+        <TextView
+            style="@style/Label"
+            android:text="@string/label_meal" />
+
+        <TextView
+            android:id="@+id/ayet_meal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:lineSpacingMultiplier="1.1"
+            android:textColor="?attr/colText"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/ayet_dipnot"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="?attr/colTextPast"
+            android:textSize="16sp"
+            android:textStyle="italic" />
+    </LinearLayout>
+</LinearLayout>

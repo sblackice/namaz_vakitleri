@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<EditText xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:background="@drawable/row_normal"
+    android:hint="@string/kuran_search_hint"
+    android:importantForAutofill="no"
+    android:inputType="textNoSuggestions"
+    android:minHeight="64dp"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:textColor="?attr/colText"
+    android:textColorHint="?attr/colTextPast"
+    android:textSize="22sp" />
