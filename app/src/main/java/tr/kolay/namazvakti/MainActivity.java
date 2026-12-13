@@ -7,6 +7,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.media.AudioManager;
+import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -244,6 +246,35 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
         if (resumed && current >= 0) pages[current].onPermissionResult(requestCode);
+    }
+
+    /**
+     * Ezan veya bildirim sesi çalarken ses tuşları o sesin ayarını değiştirir (varsayılan olarak
+     * medya sesini değiştirirdi; ezan alarm, bildirimler bildirim sesiyle çalar).
+     */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        int key = e.getKeyCode();
+        if (key == KeyEvent.KEYCODE_VOLUME_UP || key == KeyEvent.KEYCODE_VOLUME_DOWN) {
+            int stream = AdhanService.playing ? AudioManager.STREAM_ALARM
+                    : pages[ADHAN] != null ? ((AdhanPage) pages[ADHAN]).playingStream() : -1;
+            if (stream >= 0) {
+                if (e.getAction() == KeyEvent.ACTION_DOWN) {
+                    AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+                    if (am != null) {
+                        try {
+                            am.adjustStreamVolume(stream, key == KeyEvent.KEYCODE_VOLUME_UP
+                                    ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER,
+                                    AudioManager.FLAG_SHOW_UI);
+                        } catch (SecurityException ignored) {
+                            // Rahatsız Etmeyin açıkken bazı telefonlar izin vermez
+                        }
+                    }
+                }
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(e);
     }
 
     @Override

@@ -43,6 +43,7 @@ final class AdhanPage extends Page {
     private final TextView notifState;
     private final java.util.List<Button> notifButtons = new java.util.ArrayList<Button>();
     private android.media.MediaPlayer preview;
+    private android.media.Ringtone previewRingtone;
 
     AdhanPage(MainActivity a, ViewGroup parent) {
         super(a, parent, R.layout.page_adhan);
@@ -237,7 +238,10 @@ final class AdhanPage extends Page {
             } else {
                 android.media.Ringtone r = android.media.RingtoneManager.getRingtone(activity,
                         android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION));
-                if (r != null) r.play();
+                if (r != null) {
+                    previewRingtone = r;
+                    r.play();
+                }
             }
         } catch (RuntimeException ignored) {
             // ses çalınamadıysa seçim yine de kaydedilmiştir
@@ -245,9 +249,28 @@ final class AdhanPage extends Page {
         changed();
     }
 
-    boolean previewing() { return preview != null; }
+    boolean previewing() {
+        return preview != null || (previewRingtone != null && previewRingtone.isPlaying());
+    }
+
+    /**
+     * Şu an çalan sesin ses ayarı (ses tuşları bunu değiştirsin diye): ezan alarm sesiyle,
+     * bildirim sesleri bildirim sesiyle çalar. Hiçbir ses çalmıyorsa -1.
+     */
+    int playingStream() {
+        if (AdhanService.playing) return AudioManager.STREAM_ALARM;
+        if (previewing()) return AudioManager.STREAM_NOTIFICATION;
+        return -1;
+    }
 
     void stopPreview() {
+        if (previewRingtone != null) {
+            try {
+                previewRingtone.stop();
+            } catch (RuntimeException ignored) {
+            }
+            previewRingtone = null;
+        }
         if (preview != null) {
             try {
                 preview.release();
