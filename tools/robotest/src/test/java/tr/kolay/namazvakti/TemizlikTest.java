@@ -78,29 +78,54 @@ public class TemizlikTest {
     @Test
     public void imsakiyeAylikVeRamazan() throws Exception {
         MainActivity a = ac(R.id.menu_imsakiye, MainActivity.IMSAKIYE);
-        LinearLayout list = (LinearLayout) a.findViewById(R.id.imsakiye_list);
-        assertEquals(1 + 31, list.getChildCount()); // Ekim 2026
+        LinearLayout tablo = (LinearLayout) a.findViewById(R.id.imsakiye_tablo);
+        assertEquals(1 + 31, tablo.getChildCount()); // Ekim 2026
+        LinearLayout bas = (LinearLayout) tablo.getChildAt(0);
+        assertEquals("Akşam", ((TextView) bas.getChildAt(6)).getText().toString());
         // 15 Ekim satırı ana ekrandaki vakitlerle aynı
-        LinearLayout r = (LinearLayout) list.getChildAt(15);
+        LinearLayout r = (LinearLayout) tablo.getChildAt(15);
         long[] v = Times.forDay(app, Clock.now(), 0);
         for (int i = 0; i < 6; i++) {
-            assertEquals(Times.hhmm(app, v[i]), ((TextView) r.getChildAt(i + 1)).getText().toString());
+            assertEquals(Times.hhmm(app, v[i]), ((TextView) r.getChildAt(i + 2)).getText().toString());
         }
-        assertTrue(((TextView) r.getChildAt(0)).getText().toString().startsWith("15 Eki"));
+        assertEquals("15 Eki", ((TextView) r.getChildAt(1)).getText().toString());
+        assertEquals("Per", ((TextView) r.getChildAt(0)).getText().toString());
+        // Yazılar tek satır ve sütuna sığar (harfler birbirine girmez)
+        TestUtil.layout(a);
+        for (int i = 0; i < bas.getChildCount(); i++) {
+            TextView c = (TextView) bas.getChildAt(i);
+            float w = c.getPaint().measureText(c.getText().toString());
+            assertTrue(c.getText() + " sığmalı", w <= c.getWidth() - c.getPaddingLeft() - c.getPaddingRight() + 1);
+            assertEquals(1, c.getLineCount());
+        }
         TestUtil.screenshot(a, "24-imsakiye");
 
         a.findViewById(R.id.imsakiye_sonraki).performClick();
-        assertEquals(1 + 30, list.getChildCount()); // Kasım
+        tablo = (LinearLayout) a.findViewById(R.id.imsakiye_tablo);
+        assertEquals(1 + 30, tablo.getChildCount()); // Kasım
         a.findViewById(R.id.imsakiye_ramazan).performClick();
-        // Ramazan 1448: 8 Şubat 2027 - 8 Mart 2027 (Diyanet), 29 gün
-        assertEquals(1 + 29, list.getChildCount());
+        tablo = (LinearLayout) a.findViewById(R.id.imsakiye_tablo);
+        // Ramazan 1448: 8 Şubat - 8 Mart 2027 (Diyanet), 29 gün + Kadir Gecesi satırı (5 Mart)
+        assertEquals(1 + 29 + 1, tablo.getChildCount());
+        assertEquals("İftar", ((TextView) ((LinearLayout) tablo.getChildAt(0)).getChildAt(6)).getText().toString());
         assertTrue(((TextView) a.findViewById(R.id.imsakiye_baslik)).getText().toString().startsWith("Ramazan 1448"));
-        assertTrue(((TextView) ((LinearLayout) list.getChildAt(1)).getChildAt(0)).getText().toString()
-                .contains("8 Şub"));
+        assertEquals("8 Şub", ((TextView) ((LinearLayout) tablo.getChildAt(1)).getChildAt(1)).getText().toString());
+        assertTrue(((TextView) tablo.getChildAt(26)).getText().toString().startsWith("Kadir Gecesi (5 Mart"));
+        // DiniGunler'deki Kadir Gecesi tarihiyle aynı
+        boolean bulundu = false;
+        for (DiniGunler.Gun g : DiniGunler.LISTE) {
+            if (g.tur == DiniGunler.KADIR && g.yil == 2027) { assertEquals(3, g.ay); assertEquals(5, g.gun); bulundu = true; }
+        }
+        assertTrue(bulundu);
+        assertEquals("26", ((TextView) ((LinearLayout) tablo.getChildAt(27)).getChildAt(0)).getText().toString());
         TestUtil.screenshot(a, "25-imsakiye-ramazan");
         a.findViewById(R.id.imsakiye_onceki).performClick();
+        tablo = (LinearLayout) a.findViewById(R.id.imsakiye_tablo);
         assertTrue(((TextView) a.findViewById(R.id.imsakiye_baslik)).getText().toString().startsWith("Ramazan 1447"));
-        assertEquals(1 + 29, list.getChildCount()); // 19 Şubat - 19 Mart 2026
+        assertEquals(1 + 29 + 1, tablo.getChildCount()); // 19 Şubat - 19 Mart 2026, Kadir 16 Mart
+        // Ramazan düğmesine yeniden basınca sıradaki Ramazan'a döner
+        a.findViewById(R.id.imsakiye_ramazan).performClick();
+        assertTrue(((TextView) a.findViewById(R.id.imsakiye_baslik)).getText().toString().startsWith("Ramazan 1448"));
     }
 
     @Test

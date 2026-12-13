@@ -27,4 +27,5 @@
     <item name="abdest_list" type="id" />
     <item name="farz_list" type="id" />
     <item name="imsakiye_list" type="id" />
+    <item name="imsakiye_tablo" type="id" />
 </resources>

@@ -36,10 +36,21 @@ final class ImsakiyePage extends Page {
         btnAylik = (TextView) k.findViewById(R.id.imsakiye_aylik);
         btnRamazan = (TextView) k.findViewById(R.id.imsakiye_ramazan);
         btnAylik.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { ramazan = false; build(); }
+            @Override public void onClick(View v) {
+                int[] b = bugun();
+                yil = b[0];
+                ay = b[1];
+                ramazan = false;
+                build();
+            }
         });
         btnRamazan.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { ramazan = true; build(); }
+            @Override public void onClick(View v) {
+                int[] b = bugun();
+                ramazanSatir = yaklasanRamazan(Times.epochDay(b[0], b[1], b[2]));
+                ramazan = true;
+                build();
+            }
         });
         k.findViewById(R.id.imsakiye_onceki).setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { kaydir(-1); }
@@ -144,8 +155,21 @@ final class ImsakiyePage extends Page {
             baslik.setText(DaysPage.AYLAR[ay - 1] + " " + yil + "\n" + Prefs.placeName(activity));
         }
 
-        list.addView(satir(new String[] {ramazan ? "Gün" : "Tarih", "İmsak", "Güneş", "Öğle",
-                "İkindi", "Akşam", "Yatsı"}, true, false));
+        // Çizgili çizelge: zemin çizgi rengi, hücreler 1dp aralıklı (Diyanet imsakiyesi gibi).
+        LinearLayout tablo = new LinearLayout(activity);
+        tablo.setId(R.id.imsakiye_tablo);
+        tablo.setOrientation(LinearLayout.VERTICAL);
+        tablo.setBackgroundColor(Ui.color(activity, R.attr.colBorder));
+        int cizgi = Math.max(1, Ui.dp(activity, 1));
+        tablo.setPadding(cizgi, cizgi, cizgi, 0);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tlp.topMargin = Ui.dp(activity, 6);
+        list.addView(tablo, tlp);
+        genislik = activity.getResources().getDisplayMetrics().widthPixels - Ui.dp(activity, 32) - 9 * cizgi;
+
+        tablo.addView(satir(new String[] {ramazan ? "#" : "Gün", "Tarih", "İmsak", "Güneş", "Öğle",
+                "İkindi", ramazan ? "İftar" : "Akşam", "Yatsı"}, BASLIK));
         Calendar u = Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"));
         int[] ofs = Prefs.offsets(activity);
         double lat = Prefs.lat(activity), lon = Prefs.lon(activity);
@@ -153,44 +177,80 @@ final class ImsakiyePage extends Page {
             u.setTimeInMillis(g * 86400000L);
             int y = u.get(Calendar.YEAR), m = u.get(Calendar.MONTH) + 1, d = u.get(Calendar.DAY_OF_MONTH);
             long[] v = PrayerCalc.compute(lat, lon, y, m, d, ofs);
-            String[] h = new String[7];
-            String tarih = d + " " + KISA_AY[m - 1] + "\n" + KISA_GUN[u.get(Calendar.DAY_OF_WEEK) - 1];
-            h[0] = ramazan ? (g - bas + 1) + ". gün\n" + d + " " + KISA_AY[m - 1] : tarih;
-            for (int i = 0; i < 6; i++) h[i + 1] = Times.hhmm(activity, v[i]);
-            View row = satir(h, false, g == bugunGun);
-            row.setContentDescription(Times.longDate(y, m, d) + ": İmsak " + h[1] + ", Güneş " + h[2]
-                    + ", Öğle " + h[3] + ", İkindi " + h[4] + ", Akşam " + h[5] + ", Yatsı " + h[6]);
-            list.addView(row);
+            String[] h = new String[8];
+            h[0] = ramazan ? String.valueOf(g - bas + 1) : KISA_GUN[u.get(Calendar.DAY_OF_WEEK) - 1];
+            h[1] = d + " " + KISA_AY[m - 1];
+            for (int i = 0; i < 6; i++) h[i + 2] = Times.hhmm(activity, v[i]);
+            if (ramazan && g - bas + 1 == 26) { // Türkiye'de Kadir Gecesi: 26 Ramazan akşamı (27. gece)
+                TextView bar = hucre("Kadir Gecesi (" + d + " " + DaysPage.AYLAR[m - 1] + " akşamı)",
+                        8f, KADIR_BAR);
+                bar.setPadding(0, Ui.dp(activity, 6), 0, Ui.dp(activity, 6));
+                LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                blp.bottomMargin = cizgi;
+                tablo.addView(bar, blp);
+            }
+            View row = satir(h, g == bugunGun ? BUGUN : NORMAL);
+            row.setContentDescription(Times.longDate(y, m, d) + ": İmsak " + h[2] + ", Güneş " + h[3]
+                    + ", Öğle " + h[4] + ", İkindi " + h[5] + (ramazan ? ", İftar " : ", Akşam ") + h[6]
+                    + ", Yatsı " + h[7]);
+            tablo.addView(row);
         }
-        Ui.scaleText(list, Math.min(scale(), 1.2f)); // 7 sütun dar ekrana sığsın
     }
 
-    private LinearLayout satir(String[] h, boolean baslikSatiri, boolean bugunMu) {
+    private static final int BASLIK = 0, NORMAL = 1, BUGUN = 2, KADIR_BAR = 3;
+    private static final float[] AGIRLIK = {0.62f, 1.28f, 1, 1, 1, 1, 1, 1};
+    private static final float TOPLAM_AGIRLIK = 7.9f;
+    private int genislik;
+
+    private LinearLayout satir(String[] h, int tur) {
         LinearLayout row = new LinearLayout(activity);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        int p = Ui.dp(activity, 4);
-        row.setPadding(p, Ui.dp(activity, 7), p, Ui.dp(activity, 7));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = Ui.dp(activity, 2);
+        lp.bottomMargin = Math.max(1, Ui.dp(activity, 1));
         row.setLayoutParams(lp);
-        if (bugunMu) row.setBackgroundResource(R.drawable.row_next);
-        else if (!baslikSatiri) row.setBackgroundResource(R.drawable.row_normal);
-        int renk = Ui.color(activity, bugunMu ? R.attr.colOnAccent
-                : baslikSatiri ? R.attr.colAccentText : R.attr.colText);
         for (int i = 0; i < h.length; i++) {
-            TextView tv = new TextView(activity);
-            tv.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT,
-                    i == 0 ? 1.35f : 1f));
-            tv.setGravity(Gravity.CENTER);
-            tv.setText(h[i]);
-            tv.setTextColor(renk);
-            tv.setTextSize(i == 0 ? 14 : 15);
-            tv.setIncludeFontPadding(false);
-            if (baslikSatiri || bugunMu || i == 1 || i == 5) tv.setTypeface(Typeface.DEFAULT_BOLD);
+            TextView tv = hucre(h[i], AGIRLIK[i], tur);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0,
+                    ViewGroup.LayoutParams.MATCH_PARENT, AGIRLIK[i]);
+            if (i < h.length - 1) clp.rightMargin = Math.max(1, Ui.dp(activity, 1));
+            tv.setLayoutParams(clp);
+            if (tur != BASLIK && (i == 2 || i == 6)) tv.setTypeface(Typeface.DEFAULT_BOLD);
             row.addView(tv);
         }
         return row;
+    }
+
+    /** Tek satırlık hücre; yazı boyu sütuna sığacak kadar küçültülür (harfler taşmaz, kaymaz). */
+    private TextView hucre(String metin, float agirlik, int tur) {
+        TextView tv = new TextView(activity);
+        tv.setText(metin);
+        tv.setGravity(Gravity.CENTER);
+        tv.setSingleLine(true);
+        tv.setIncludeFontPadding(false);
+        int dikey = Ui.dp(activity, tur == BASLIK ? 9 : 8);
+        tv.setPadding(Ui.dp(activity, 1), dikey, Ui.dp(activity, 1), dikey);
+        int bg, renk;
+        switch (tur) {
+            case BASLIK: bg = R.attr.colAccentSoft; renk = R.attr.colAccentText; break;
+            case BUGUN: bg = R.attr.colAccent; renk = R.attr.colOnAccent; break;
+            case KADIR_BAR: bg = R.attr.colAccentDark; renk = 0; break;
+            default: bg = R.attr.colSurface; renk = R.attr.colText; break;
+        }
+        tv.setBackgroundColor(Ui.color(activity, bg));
+        tv.setTextColor(renk == 0 ? 0xFFFFFFFF : Ui.color(activity, renk));
+        if (tur != NORMAL) tv.setTypeface(Typeface.DEFAULT_BOLD);
+        // Yazı boyu: sistemin yazı büyütmesinden bağımsız (dp), sütun genişliğine göre sığdırılır.
+        float sutun = genislik * agirlik / TOPLAM_AGIRLIK - Ui.dp(activity, 3);
+        float boy = activity.getResources().getDisplayMetrics().density * 16 * Math.min(scale(), 1.15f);
+        android.graphics.Paint p = new android.graphics.Paint(tv.getPaint());
+        p.setTypeface(tv.getTypeface() == null ? Typeface.DEFAULT_BOLD
+                : Typeface.create(tv.getTypeface(), Typeface.BOLD));
+        p.setTextSize(boy);
+        float w = p.measureText(metin);
+        if (w > sutun && sutun > 0) boy = boy * sutun / w;
+        tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, boy);
+        return tv;
     }
 }
