@@ -30,6 +30,15 @@ Abdest adım adım ve resimli; guslün ve teyemmümün farzları ve yapılışı
 ★ İmsakiye
 Seçtiğiniz şehir için aylık vakit çizelgesi ve Ramazan imsakiyesi: iftar saatleri belirgin, Kadir Gecesi işaretli.
 
+★ Kaza Namazı Takibi
+Kazaya kalan namazlarınızı vakit vakit sayın; kıldıkça bir dokunuşla düşün. Toplu ekleme (ör. 1 yıl = 365 gün) var.
+
+★ Zekât Hesaplama
+Diyanet ölçüsüyle (nisap 80,18 gram altın, kırkta bir) zekâtınızı hesaplar. Hesap telefonda yapılır.
+
+★ En Yakın Cami
+Harita ve mesafeye göre liste, yürüme süresi tahmini, tek dokunuşla yol tarifi, 1–25 km arama alanı. İnternet yokken son bulunan liste gösterilir; yolculukta liste kendini yeniler. Eksik camiyi OpenStreetMap'e bildirebilirsiniz.
+
 ★ Namazda okunan dualar
 Fâtiha'dan başlayarak sırayla: Arapça yazılış, Türkçe okunuş ve anlam.
 
@@ -40,7 +49,6 @@ Allah'ın 99 ismi, anlamları ve erkek sesiyle seslendirme.
 Hedef belirleyin; hedefe gelince sayaç durur, telefon titrer, onay verirseniz devam eder.
 
 ★ Diğer
-• En yakın camiler haritada
 • Her gün değişen Günün Hadisi (Buhârî ve Müslim)
 • 7 renk teması ve 3 yazı boyutu
 • Ana ekran bileşeni (widget)

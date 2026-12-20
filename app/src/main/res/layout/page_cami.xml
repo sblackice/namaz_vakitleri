@@ -36,6 +36,13 @@
             android:orientation="vertical"
             android:padding="12dp">
 
+            <Button
+                android:id="@+id/cami_alan"
+                style="@style/BigButton"
+                android:layout_width="match_parent"
+                android:layout_marginBottom="8dp"
+                android:text="Arama alanı: 3 km (değiştir)" />
+
             <LinearLayout
                 android:id="@+id/cami_list"
                 android:layout_width="match_parent"
@@ -48,6 +55,13 @@
                 android:layout_width="match_parent"
                 android:layout_marginTop="6dp"
                 android:text="Google Haritalar'da Cami Ara" />
+
+            <Button
+                android:id="@+id/cami_bildir"
+                style="@style/BigButton"
+                android:layout_width="match_parent"
+                android:layout_marginTop="6dp"
+                android:text="Eksik Cami Bildir (OpenStreetMap)" />
 
             <TextView
                 style="@style/Note"

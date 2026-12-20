@@ -59,7 +59,13 @@ final class CamiPage extends Page {
     static final String NOMINATIM = "https://nominatim.openstreetmap.org/search";
     private static final long LOCATION_TIMEOUT_MS = 20000;
     private static final int MAX_ON_MAP = 40;
-    private static final int MAX_IN_LIST = 10;
+    private static final int MAX_IN_LIST = 15;
+    /** Kullanıcının seçebileceği arama alanları (km). */
+    static final int[] ALANLAR = {1, 3, 5, 10, 25};
+    /** Sayfa açıkken bu kadar (metre) yer değiştirince liste kendiliğinden yenilenir. */
+    static final int OTOMATIK_YENILE_M = 500;
+    /** Yürüme hızı tahmini: saatte 5 km (dakikada yaklaşık 83 m). */
+    static final double YURUME_M_DK = 5000.0 / 60.0;
 
     /** Bir cami. */
     static final class Cami {
@@ -79,6 +85,9 @@ final class CamiPage extends Page {
     private final TextView status;
     private final LinearLayout list;
     private final Button searchInMaps;
+    private final Button alanButton;
+    private int alanKm;
+    private boolean tracking;
     private WebView web;
     private boolean pageReady;
     private double lat = Double.NaN, lon = Double.NaN;
@@ -91,6 +100,19 @@ final class CamiPage extends Page {
         @Override public void onLocationChanged(Location l) {
             stopLocation();
             useLocation(l.getLatitude(), l.getLongitude(), true);
+        }
+        @Override public void onStatusChanged(String p, int s, Bundle b) {}
+        @Override public void onProviderEnabled(String p) {}
+        @Override public void onProviderDisabled(String p) {}
+    };
+
+    /** Sayfa açıkken konumu seyrek izler; yolculukta liste kendini yeniler. */
+    private final LocationListener tracker = new LocationListener() {
+        @Override public void onLocationChanged(Location l) {
+            if (Double.isNaN(lat) || distance(lat, lon, l.getLatitude(), l.getLongitude()) > OTOMATIK_YENILE_M) {
+                status.setText("Konumunuz değişti, liste yenileniyor…");
+                useLocation(l.getLatitude(), l.getLongitude(), true);
+            }
         }
         @Override public void onStatusChanged(String p, int s, Bundle b) {}
         @Override public void onProviderEnabled(String p) {}
@@ -115,6 +137,15 @@ final class CamiPage extends Page {
         searchInMaps = (Button) view.findViewById(R.id.cami_google);
         searchInMaps.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { openMapsSearch(); }
+        });
+        alanKm = gecerliAlan(Prefs.sp(a).getInt("camiKm", 3));
+        alanButton = (Button) view.findViewById(R.id.cami_alan);
+        alanButton.setText(alanYazisi(alanKm));
+        alanButton.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { sonrakiAlan(); }
+        });
+        view.findViewById(R.id.cami_bildir).setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { eksikCamiBildir(); }
         });
         lm = (LocationManager) a.getSystemService(Context.LOCATION_SERVICE);
         try {
@@ -173,15 +204,25 @@ final class CamiPage extends Page {
 
     @Override
     void onShow() {
-        if (Double.isNaN(lat)) refresh();
+        if (Double.isNaN(lat)) {
+            List<Cami> eski = kayitliListe(Double.NaN, Double.NaN);
+            if (eski != null && !eski.isEmpty()) listeyiGoster(eski);
+            refresh();
+        } else {
+            startTracking();
+        }
     }
 
     @Override
-    void onHide() { stopLocation(); }
+    void onHide() {
+        stopLocation();
+        stopTracking();
+    }
 
     @Override
     void onDestroy() {
         stopLocation();
+        stopTracking();
         if (web != null) {
             web.destroy();
             web = null;
@@ -291,10 +332,43 @@ final class CamiPage extends Page {
         }
     }
 
+    /** GPS konumu bulunduysa sayfa açık kaldıkça seyrek (1 dk / 300 m) konum izlenir. */
+    private void startTracking() {
+        if (tracking || lm == null || !hasLocationPermission() || !gpsKonum) return;
+        try {
+            for (String p : lm.getProviders(true)) {
+                try {
+                    lm.requestLocationUpdates(p, 60000, 300, tracker, Looper.getMainLooper());
+                    tracking = true;
+                } catch (SecurityException | IllegalArgumentException ignored) {
+                    // bu sağlayıcı kullanılamıyor
+                }
+            }
+        } catch (SecurityException ignored) {
+            // izin yok
+        }
+    }
+
+    private void stopTracking() {
+        if (!tracking) return;
+        try {
+            lm.removeUpdates(tracker);
+        } catch (SecurityException ignored) {
+            // izin geri alınmış olabilir
+        }
+        tracking = false;
+    }
+
+    private boolean gpsKonum;
+
     void useLocation(double la, double lo, boolean gps) {
         lat = la;
         lon = lo;
-        if (gps) status.setText("Yakındaki camiler aranıyor…");
+        gpsKonum = gps;
+        if (gps) {
+            status.setText("Yakındaki camiler aranıyor…");
+            startTracking();
+        }
         pushToMap();
         search();
     }
@@ -311,17 +385,18 @@ final class CamiPage extends Page {
     private void search() {
         final int gen = ++generation;
         final double la = lat, lo = lon;
+        final int km = alanKm;
         new Thread(new Runnable() {
             @Override public void run() {
                 List<Cami> res = null;
                 StringBuilder errors = new StringBuilder();
                 // 1) Ana Overpass sunucusu, 2) Nominatim "cami" araması, 3) yedek Overpass sunucuları.
-                res = overpass(la, lo, new String[] {OVERPASS[0]}, errors);
-                if (res == null) res = nominatim(la, lo, errors);
+                res = overpass(la, lo, km, new String[] {OVERPASS[0]}, errors);
+                if (res == null) res = nominatim(la, lo, km, errors);
                 if (res == null) {
                     String[] yedek = new String[OVERPASS.length - 1];
                     System.arraycopy(OVERPASS, 1, yedek, 0, yedek.length);
-                    res = overpass(la, lo, yedek, errors);
+                    res = overpass(la, lo, km, yedek, errors);
                 }
                 String error = res == null ? errors.toString() : null;
                 final List<Cami> result = res;
@@ -335,12 +410,17 @@ final class CamiPage extends Page {
         }, "cami-arama").start();
     }
 
-    /** Önce 3 km, az cami çıkarsa 10 km çevrede Overpass araması; başaramazsa null. */
-    private static List<Cami> overpass(double la, double lo, String[] servers, StringBuilder errors) {
+    /** Seçilen alan (km) içinde; 3'ten az cami çıkarsa 10 km'ye genişletilir. */
+    static int[] alanlar(int km) {
+        return km < 10 ? new int[] {km, 10} : new int[] {km};
+    }
+
+    /** Önce seçilen alanda, az cami çıkarsa 10 km çevrede Overpass araması; başaramazsa null. */
+    private static List<Cami> overpass(double la, double lo, int km, String[] servers, StringBuilder errors) {
         List<Cami> res = null;
-        for (int radius : new int[] {3000, 10000}) {
+        for (int r : alanlar(km)) {
             try {
-                res = parse(fetch(query(la, lo, radius), servers), la, lo);
+                res = parse(fetch(query(la, lo, r * 1000), servers), la, lo);
                 if (res.size() >= 3) break;
             } catch (Exception e) {
                 errors.append(errors.length() > 0 ? ", " : "").append("O:").append(why(e));
@@ -350,11 +430,11 @@ final class CamiPage extends Page {
         return res;
     }
 
-    private static List<Cami> nominatim(double la, double lo, StringBuilder errors) {
+    private static List<Cami> nominatim(double la, double lo, int km, StringBuilder errors) {
         List<Cami> res = null;
-        for (double km : new double[] {3, 10}) {
+        for (int r : alanlar(km)) {
             try {
-                res = parseNominatim(get(nominatimUrl(la, lo, km)), la, lo);
+                res = parseNominatim(get(nominatimUrl(la, lo, r)), la, lo);
                 if (res.size() >= 3) break;
             } catch (Exception e) {
                 errors.append(errors.length() > 0 ? ", " : "").append("N:").append(why(e));
@@ -507,28 +587,44 @@ final class CamiPage extends Page {
     }
 
     void showResult(List<Cami> res, String error) {
-        found.clear();
-        list.removeAllViews();
         if (res == null) {
+            List<Cami> eski = kayitliListe(lat, lon);
+            String hata = error == null || error.isEmpty() ? "" : " (Hata: " + error + ")";
+            if (eski != null && !eski.isEmpty()) {
+                listeyiGoster(eski);
+                status.setText("İnternete ulaşılamadı. " + kayitTarihi()
+                        + " kaydedilen cami listesi gösteriliyor; “Yenile” ile tekrar deneyin." + hata);
+                return;
+            }
+            found.clear();
+            list.removeAllViews();
+            pushToMap();
             status.setText("Camiler yüklenemedi. İnternet bağlantınızı kontrol edip “Yenile”ye "
-                    + "dokunun ya da aşağıdaki düğmeyle Google Haritalar'da arayın."
-                    + (error == null || error.isEmpty() ? "" : " (Hata: " + error + ")"));
+                    + "dokunun ya da aşağıdaki düğmeyle Google Haritalar'da arayın." + hata);
             return;
         }
-        int n = Math.min(MAX_ON_MAP, res.size());
-        found.addAll(res.subList(0, n));
+        listeyiGoster(res);
         if (found.isEmpty()) {
-            status.setText("Yakınınızda kayıtlı cami bulunamadı. Google Haritalar'da arayabilirsiniz.");
+            status.setText("Yakınınızda kayıtlı cami bulunamadı. Arama alanını büyütün ya da "
+                    + "Google Haritalar'da arayın.");
         } else {
+            kaydet(activity, found);
             status.setText("En yakın " + found.size() + " cami bulundu. Yol tarifi için birine dokunun.");
         }
+    }
+
+    /** Listeyi ve haritayı verilen camilerle doldurur (durum yazısına dokunmaz). */
+    private void listeyiGoster(List<Cami> res) {
+        found.clear();
+        list.removeAllViews();
+        found.addAll(res.subList(0, Math.min(MAX_ON_MAP, res.size())));
         LayoutInflater inf = activity.getLayoutInflater();
         for (int i = 0; i < Math.min(MAX_IN_LIST, found.size()); i++) {
             final int idx = i;
             Cami c = found.get(i);
             View item = inf.inflate(R.layout.item_cami, list, false);
             ((TextView) item.findViewById(R.id.cami_ad)).setText((i + 1) + ". " + c.ad);
-            ((TextView) item.findViewById(R.id.cami_mesafe)).setText(distanceText(c.metre) + " uzakta");
+            ((TextView) item.findViewById(R.id.cami_mesafe)).setText(mesafeYazisi(c.metre));
             item.setContentDescription(c.ad + ", " + distanceText(c.metre));
             item.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) { showOnMap(idx); }
@@ -543,6 +639,107 @@ final class CamiPage extends Page {
     }
 
     List<Cami> found() { return found; }
+
+    /** "1,2 km uzakta · yürüyerek ~15 dk" (kuş uçuşu mesafeden yaklaşık; 5 km'den uzaksa süre yazılmaz). */
+    static String mesafeYazisi(int m) {
+        String s = distanceText(m) + " uzakta";
+        if (m <= 5000) s += " · yürüyerek ~" + yurumeDakika(m) + " dk";
+        return s;
+    }
+
+    /** Kuş uçuşu mesafeyi yürüme süresine çevirir; yollar dolambaçlı olduğundan %25 eklenir. */
+    static int yurumeDakika(int m) {
+        return Math.max(1, (int) Math.round(m * 1.25 / YURUME_M_DK));
+    }
+
+    // ---- Arama alanı ----
+
+    static int gecerliAlan(int km) {
+        for (int a : ALANLAR) if (a == km) return km;
+        return 3;
+    }
+
+    static int sonrakiAlan(int km) {
+        for (int i = 0; i < ALANLAR.length; i++) {
+            if (ALANLAR[i] == km) return ALANLAR[(i + 1) % ALANLAR.length];
+        }
+        return 3;
+    }
+
+    static String alanYazisi(int km) {
+        return "Arama alanı: " + km + " km (değiştir)";
+    }
+
+    private void sonrakiAlan() {
+        alanKm = sonrakiAlan(alanKm);
+        Prefs.sp(activity).edit().putInt("camiKm", alanKm).apply();
+        alanButton.setText(alanYazisi(alanKm));
+        if (!Double.isNaN(lat)) {
+            status.setText(alanKm + " km çevrede camiler aranıyor…");
+            search();
+        }
+    }
+
+    int alanKm() { return alanKm; }
+
+    // ---- Son bulunan listeyi telefonda saklama (internet yokken gösterilir) ----
+
+    static void kaydet(Context c, List<Cami> l) {
+        JSONArray arr = new JSONArray();
+        try {
+            for (Cami k : l) arr.put(new JSONObject().put("a", k.ad).put("e", k.lat).put("b", k.lon).put("m", k.metre));
+        } catch (JSONException ignored) {
+            return;
+        }
+        Prefs.sp(c).edit().putString("camiListe", arr.toString()).putLong("camiZaman", Clock.now()).apply();
+    }
+
+    /** Kayıtlı liste; konum biliniyorsa mesafeler yeniden hesaplanır ve sıralanır. */
+    List<Cami> kayitliListe(double la, double lo) {
+        return kayitliListe(activity, la, lo);
+    }
+
+    static List<Cami> kayitliListe(Context c, double la, double lo) {
+        String s = Prefs.sp(c).getString("camiListe", null);
+        if (s == null) return null;
+        List<Cami> out = new ArrayList<Cami>();
+        try {
+            JSONArray arr = new JSONArray(s);
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.getJSONObject(i);
+                double e = o.getDouble("e"), b = o.getDouble("b");
+                int m = Double.isNaN(la) ? o.optInt("m") : (int) Math.round(distance(la, lo, e, b));
+                out.add(new Cami(o.getString("a"), e, b, m));
+            }
+        } catch (JSONException ex) {
+            return null;
+        }
+        Collections.sort(out, new Comparator<Cami>() {
+            @Override public int compare(Cami x, Cami y) { return Integer.compare(x.metre, y.metre); }
+        });
+        return out;
+    }
+
+    private String kayitTarihi() {
+        long t = Prefs.sp(activity).getLong("camiZaman", 0);
+        if (t == 0) return "Daha önce";
+        return new java.text.SimpleDateFormat("d MMMM HH:mm", new Locale("tr")).format(new java.util.Date(t));
+    }
+
+    // ---- Eksik cami bildirme ----
+
+    /** OpenStreetMap'te bu konum için not açar; gönüllüler eksik camiyi haritaya ekler. */
+    static String eksikCamiUrl(double la, double lo) {
+        return "https://www.openstreetmap.org/note/new#map=18/" + String.format(Locale.US, "%.5f/%.5f", la, lo);
+    }
+
+    void eksikCamiBildir() {
+        if (Double.isNaN(lat)) {
+            status.setText("Önce konumunuz bulunmalı. “Yenile”ye dokunun.");
+            return;
+        }
+        openExternal(Uri.parse(eksikCamiUrl(lat, lon)));
+    }
 
     // ---- Harita ----
 

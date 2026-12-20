@@ -24,6 +24,14 @@
     <item name="menu_abdest" type="id" />
     <item name="menu_farz" type="id" />
     <item name="menu_imsakiye" type="id" />
+    <item name="menu_kaza" type="id" />
+    <item name="menu_zekat" type="id" />
+    <item name="kaza_list" type="id" />
+    <item name="kaza_toplam" type="id" />
+    <item name="kaza_toplu" type="id" />
+    <item name="kaza_sifirla" type="id" />
+    <item name="zekat_list" type="id" />
+    <item name="zekat_sonuc" type="id" />
     <item name="abdest_list" type="id" />
     <item name="farz_list" type="id" />
     <item name="imsakiye_list" type="id" />

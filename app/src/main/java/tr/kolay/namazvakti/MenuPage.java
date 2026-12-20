@@ -12,15 +12,15 @@ import android.widget.TextView;
  * Buradaki her satır kendi sayfasını açar; o sayfada "geri" ile bu menüye dönülür.
  */
 final class MenuPage extends Page {
-    static final int[] IDS = {R.id.menu_kuran, R.id.menu_namaz, R.id.menu_abdest, R.id.menu_farz, R.id.menu_imsakiye, R.id.menu_cami, R.id.menu_esma, R.id.menu_zikir, R.id.menu_tema};
+    static final int[] IDS = {R.id.menu_kuran, R.id.menu_namaz, R.id.menu_abdest, R.id.menu_farz, R.id.menu_imsakiye, R.id.menu_kaza, R.id.menu_zekat, R.id.menu_cami, R.id.menu_esma, R.id.menu_zikir, R.id.menu_tema};
     static final int[] PAGES = {MainActivity.KURAN, MainActivity.NAMAZ, MainActivity.ABDEST, MainActivity.FARZ,
-            MainActivity.IMSAKIYE, MainActivity.CAMI, MainActivity.ESMA, MainActivity.ZIKIR,
+            MainActivity.IMSAKIYE, MainActivity.KAZA, MainActivity.ZEKAT, MainActivity.CAMI, MainActivity.ESMA, MainActivity.ZIKIR,
             MainActivity.TEMA};
     private static final int[] LABELS = {R.string.menu_kuran, R.string.menu_namaz, R.string.menu_abdest,
-            R.string.menu_farz, R.string.menu_imsakiye, R.string.menu_cami, R.string.menu_esma,
+            R.string.menu_farz, R.string.menu_imsakiye, R.string.menu_kaza, R.string.menu_zekat, R.string.menu_cami, R.string.menu_esma,
             R.string.menu_zikir, R.string.menu_tema};
     private static final int[] ICONS = {R.drawable.ic_kuran, R.drawable.ic_namaz, R.drawable.ic_abdest,
-            R.drawable.ic_farz, R.drawable.ic_imsakiye, R.drawable.ic_cami, R.drawable.ic_esma,
+            R.drawable.ic_farz, R.drawable.ic_imsakiye, R.drawable.ic_kaza, R.drawable.ic_zekat, R.drawable.ic_cami, R.drawable.ic_esma,
             R.drawable.ic_zikir, R.drawable.ic_tema};
 
     MenuPage(final MainActivity a, ViewGroup parent) {
