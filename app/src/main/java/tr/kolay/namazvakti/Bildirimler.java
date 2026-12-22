@@ -7,7 +7,7 @@ import android.content.Context;
  * sıfırdan sentezlendi (kayıt veya örnek kullanılmadı); telif sorunu yoktur.
  *
  * Her sesin kalıcı bir numarası (no) vardır; dosya adı bu numaraya bağlıdır (bildirim_NO.ogg).
- * 3.4'ten itibaren hazır sesi bildirim kanalı değil uygulamanın kendisi çalar (bkz. Notifier):
+ * 3.7'den itibaren hazır sesi bildirim kanalı değil uygulamanın kendisi çalar (bkz. Notifier):
  * bazı telefonlar (ör. bazı Xiaomi modelleri) kanala verilen uygulama içi sesi çalmıyordu.
  * Kayıtlı seçim 0 ise veya listede yoksa telefonun kendi bildirim sesi çalar.
  */
@@ -39,7 +39,7 @@ final class Bildirimler {
         new Ses(7, "Kristal"),
     };
 
-    /** Eski sürümlerin sesli kanalları ("vakit_NO"); 3.4'te silinir, yerine sessiz "vakit_hazir" gelir. */
+    /** Eski sürümlerin sesli kanalları ("vakit_NO"); 3.7'de silinir, yerine sessiz "vakit_hazir" gelir. */
     static final int[] ESKI_KANAL_NO = {1, 2, 3, 4, 5, 6, 7};
 
     /** Hazır sesin kaynak numarası (R.raw...); bulunamazsa 0. */

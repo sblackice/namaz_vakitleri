@@ -38,7 +38,7 @@ Sadece onlarda olanlar (açıklamalarına göre):
 - Hava durumu, online Kâbe yayını, akıllı saat
 - **Kaza takibi** ve **zekât hesaplayıcı**
 
-## Bu sürümde eklenenler (3.4)
+## Bu sürümde eklenenler (3.7)
 
 1. **Kaza Namazı Takibi** ve **Zekât Hesaplama** denendi, sonra sizin isteğinizle kaldırıldı.
 2. **Menü** 3 sütunlu kutular hâlinde yeniden tasarlandı.
