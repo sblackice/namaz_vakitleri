@@ -229,11 +229,12 @@ public class AlarmTest {
         assertNull(Prefs.adhanUri(app));
     }
 
-    /** 7 hazır bildirim sesi: dosyalar var; seçilince kanal sessizdir ve sesi uygulama çalar. */
+    /** 9 hazır bildirim sesi: dosyalar var; seçilince kanal sessizdir ve sesi uygulama çalar. */
     @Test
     public void hazirBildirimSesleriUygulamaTarafindanCalinir() {
-        String[] adlar = {"Zil", "Üç nota", "Damla", "Kuş cıvıltısı", "Rüzgâr çanı", "Arp", "Kristal"};
-        assertEquals(7, Bildirimler.LISTE.length);
+        String[] adlar = {"Zil", "Üç nota", "Damla", "Kuş cıvıltısı", "Rüzgâr çanı", "Arp", "Kristal",
+                "Guguk kuşu", "Bülbül"};
+        assertEquals(9, Bildirimler.LISTE.length);
         for (int i = 0; i < adlar.length; i++) {
             assertEquals(adlar[i], Bildirimler.LISTE[i].ad);
             assertEquals(i + 1, Bildirimler.LISTE[i].no);
@@ -305,7 +306,8 @@ public class AlarmTest {
         page.refresh();
         assertNotNull("başta ezan seçili", Prefs.adhanUri(app));
         android.widget.LinearLayout box = (android.widget.LinearLayout) a.findViewById(R.id.notif_sounds);
-        assertEquals(7, box.getChildCount());
+        assertEquals(9, box.getChildCount());
+        assertEquals("Bildirim 9: Bülbül", ((android.widget.Button) box.getChildAt(8)).getText().toString());
         assertEquals("Bildirim 4: Kuş cıvıltısı", ((android.widget.Button) box.getChildAt(3)).getText().toString());
         assertEquals("Bildirim 7: Kristal", ((android.widget.Button) box.getChildAt(6)).getText().toString());
         assertEquals("Bildirim 1: Zil", ((android.widget.Button) box.getChildAt(0)).getText().toString());

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bildirim sesleri: 7 kısa, yumuşak ses SIFIRDAN SENTEZLENİR (numpy). Hiçbir kayıt veya örnek
+"""Bildirim sesleri: 9 kısa, yumuşak ses SIFIRDAN SENTEZLENİR (numpy). Hiçbir kayıt veya örnek
 kullanılmaz; bu yüzden telif sorunu yoktur (CC0 / kamu malı sayılabilir).
   bildirim_1 "Zil"          : tek yumuşak zil vuruşu (A5), uzun sönümlü
   bildirim_2 "Üç nota"      : yukarı doğru üç notalık kısa melodi (C5-E5-G5)
@@ -8,6 +8,9 @@ kullanılmaz; bu yüzden telif sorunu yoktur (CC0 / kamu malı sayılabilir).
   bildirim_5 "Rüzgâr çanı"  : pentatonik, rastgele aralıklarla çalan ince metal çubuklar
   bildirim_6 "Arp"          : yumuşak, yukarı doğru arp çırpışı (D dur)
   bildirim_7 "Kristal"      : cam bardağa dokunur gibi iki parlak ton
+  bildirim_8 "Guguk kuşu"   : guguk kuşunun iki notalık ("guk-kuu") ötüşü, iki kez
+  bildirim_9 "Bülbül"       : giderek güçlenen uzun ıslıklar, hızlı şakıma ve bitiş süsü
+Tesbih boncuğu sesi: tesbih_1..3 (iki boncuğun değmesi; yaklaşık 60 ms).
 Çıktı: Ogg Vorbis (Android'in bildirim sesleri için önerdiği biçim), mono 44,1 kHz.
 Bütün seslerin algılanan yüksekliği aynı seviyeye (RMS) getirilir.
 Kullanım: python3 tools/bildirim_sesleri_uret.py   (ffmpeg + libvorbis gerekir) -> app/src/main/res/raw/bildirim_N.ogg
@@ -102,6 +105,32 @@ def glass(freq, dur, level=1.0):
     return level * s / np.max(np.abs(s))
 
 
+def guguk(freq, dur, level=1.0):
+    """Guguk kuşu notası: flüte benzer yumuşak, hafif nefesli ton; başta azıcık yükselip oturur."""
+    n = int(SR * dur)
+    t = np.arange(n) / SR
+    f = freq * (1 - 0.05 * np.exp(-t / 0.025) - 0.02 * t / dur)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    s = np.sin(ph) + 0.16 * np.sin(2 * ph) + 0.07 * np.sin(3 * ph)
+    s *= np.minimum(1.0, t / 0.03) * np.minimum(1.0, (dur - t) / 0.09)
+    return level * s / np.max(np.abs(s))
+
+
+def boncuk(temel, r):
+    """İki boncuğun değmesi: çok kısa sönen tiz çınlamalar + temas gürültüsü, ardından hafif ikinci değme."""
+    n = int(SR * 0.09)
+    t = np.arange(n) / SR
+    vur = np.zeros(n)
+    for mult, amp, dec in [(1.0, 1.0, 0.0075), (1.47, 0.65, 0.005), (2.13, 0.4, 0.003), (0.42, 0.45, 0.010)]:
+        vur += amp * np.sin(2 * np.pi * temel * mult * t + r.uniform(0, 1)) * np.exp(-t / dec)
+    vur += 0.5 * r.normal(0, 1, n) * np.exp(-t / 0.0012)
+    vur *= np.minimum(1.0, t / 0.0002)
+    s = vur.copy()
+    d = int(SR * r.uniform(0.017, 0.023))
+    s[d:] += 0.28 * vur[:-d]
+    return s / np.max(np.abs(s))
+
+
 def place(track, sig, at):
     i = int(SR * at)
     track[i:i + len(sig)] += sig[:len(track) - i]
@@ -110,13 +139,15 @@ def place(track, sig, at):
 HEDEF_RMS = 10 ** (-17.0 / 20)  # bütün sesler aynı yükseklikte duyulsun
 
 
-def save(name, x):
+def save(name, x, sessiz_son=0.03, tepe_hedef=None):
     rms = np.sqrt(np.mean(x[np.abs(x) > 1e-4] ** 2))
     x = x * (HEDEF_RMS / rms)
     tepe = np.max(np.abs(x))
     if tepe > 0.89:  # kırpılma olmasın
         x = x * (0.89 / tepe)
-    n = int(SR * 0.03)
+    if tepe_hedef:  # çok kısa sesler tepeye göre ayarlanır
+        x = x * (tepe_hedef / np.max(np.abs(x)))
+    n = int(SR * sessiz_son)
     x[-n:] *= np.linspace(1, 0, n)  # tık sesi olmasın diye son 30 ms kısılır
     wav = os.path.join(OUT, name + ".wav")
     with wave.open(wav, "wb") as w:
@@ -167,6 +198,31 @@ save("bildirim_6", t)
 # 7 Kristal (E6 ve B6)
 t = np.zeros(int(SR * 2.3)); place(t, glass(1318.5, 2.0), 0.0); place(t, glass(1975.5, 1.9, 0.8), 0.32); save("bildirim_7", t)
 
-for i in range(1, 8):
+# 8 Guguk kuşu (küçük üçlü aşağı: "guk-kuu", iki kez)
+t = np.zeros(int(SR * 2.1))
+for at in (0.02, 1.08):
+    place(t, guguk(698.5, 0.20), at); place(t, guguk(587.3, 0.36, 0.95), at + 0.33)
+save("bildirim_8", t)
+# 9 Bülbül: güçlenen dört ıslık, hızlı şakıma (iki perdeli), yükselen bitiş
+t = np.zeros(int(SR * 2.75))
+at = 0.02
+for i in range(4):
+    place(t, chirp(2450, 2150, 0.20, 0.35 + 0.2 * i, vib=0.004, vib_hz=18), at); at += 0.25
+at += 0.05
+for i in range(9):
+    place(t, chirp(3500, 1900, 0.05, 0.95, curve=0.5), at); at += 0.075
+at += 0.08
+for i in range(6):
+    place(t, chirp(2900, 4600, 0.032, 0.7), at); at += 0.045
+at += 0.05
+place(t, chirp(2300, 3900, 0.24, 0.9, vib=0.015, vib_hz=24, curve=1.6), at)
+save("bildirim_9", t)
+
+# Tesbih boncuğu
+br = np.random.default_rng(33)
+for i, f in enumerate([3300.0, 3550.0, 3120.0]):
+    save("tesbih_%d" % (i + 1), boncuk(f, br), sessiz_son=0.02, tepe_hedef=0.85)
+
+for i in range(1, 10):
     p = os.path.join(OUT, "bildirim_%d.ogg" % i)
     print(p, os.path.getsize(p) // 1024, "KB")

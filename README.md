@@ -306,7 +306,7 @@ ANDROID_JAR=... AXT_SHIM_JAR=... ./test.sh
   - İçerik: `Hadisler.java`, `Dualar.java`, `KuranMetni.java` (otomatik üretilir), `DiniGunler.java`.
   - Ezan: `AlarmScheduler` (kesin alarm) → `AlarmReceiver` → `AdhanService` (ön plan medya servisi) veya `Notifier`.
 - `build_aab.sh` — Google Play için AAB üretir (aapt2 + bundletool; bundletool `tools/aab` ile Google Maven'den indirilir).
-- `tools/bildirim_sesleri_uret.py` — 3 bildirim sesini (Zil, Üç nota, Damla) sıfırdan sentezler (numpy + ffmpeg).
+- `tools/bildirim_sesleri_uret.py` — 9 bildirim sesini ve tesbih boncuğu sesini sıfırdan sentezler (numpy + ffmpeg).
 - `tools/play_gorselleri_uret.py` — Google Play mağaza görsellerini (`docs/play/`) hazırlar.
 - `tools/esma_ses_bol.py` — Esmâ-ül Hüsnâ grup kayıtlarını 99 ayrı ses dosyasına böler (ffmpeg gerekir).
 - `tools/menu_simgeleri_uret.py` — alt menünün 3 boyutlu görünümlü simgelerini kodla çizer (Python + Pillow + numpy).

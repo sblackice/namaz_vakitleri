@@ -37,6 +37,8 @@ final class Bildirimler {
         new Ses(5, "Rüzgâr çanı"),
         new Ses(6, "Arp"),
         new Ses(7, "Kristal"),
+        new Ses(8, "Guguk kuşu"),
+        new Ses(9, "Bülbül"),
     };
 
     /** Eski sürümlerin sesli kanalları ("vakit_NO"); 3.7'de silinir, yerine sessiz "vakit_hazir" gelir. */

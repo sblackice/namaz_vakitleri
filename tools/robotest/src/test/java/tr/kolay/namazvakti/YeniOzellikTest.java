@@ -64,21 +64,80 @@ public class YeniOzellikTest {
         assertEquals(32, Prefs.zikirCount(app));
         assertEquals(32, ((TesbihView) tesbih).count());
         android.widget.Button renk = (android.widget.Button) a.findViewById(R.id.tesbih_renk);
-        assertEquals("Renk: Gül", renk.getText().toString());
+        assertEquals("Renk\nGül", renk.getText().toString());
         renk.performClick();
-        assertEquals("Renk: Kehribar", renk.getText().toString());
-        renk.performClick();
-        renk.performClick();
+        assertEquals("Renk\nKehribar", renk.getText().toString());
         renk.performClick();
         renk.performClick();
         renk.performClick();
-        assertEquals("Renk: Gül", renk.getText().toString());
+        renk.performClick();
+        renk.performClick();
+        assertEquals("Renk\nGül", renk.getText().toString());
         ShadowLooper.idleMainLooper(1000, java.util.concurrent.TimeUnit.MILLISECONDS);
         TestUtil.screenshot(a, "26-tesbih");
         // Sayaç görünümüne geri dönüş
         gecis.performClick();
         assertEquals(android.view.View.VISIBLE, a.findViewById(R.id.zikir_view).getVisibility());
         assertFalse(ZikirPage.tesbihGorunumu(app));
+    }
+
+    /** Tesbihi çekince boncuk sesi çıkar; sayaçta, ses kapalıyken ve telefon sessizdeyken çıkmaz. */
+    @Test
+    public void boncukSesi() {
+        Prefs.setZikirCount(app, 0);
+        MainActivity a = ac(R.id.menu_zikir, MainActivity.ZIKIR);
+        BoncukSesi.sayac = 0;
+        a.findViewById(R.id.zikir_view).performClick();
+        assertEquals("sayaç görünümünde boncuk sesi yok", 0, BoncukSesi.sayac);
+        ((android.view.View) a.findViewById(R.id.zikir_root).getParent())
+                .findViewById(R.id.header_action).performClick();
+        android.view.View tesbih = a.findViewById(R.id.tesbih_view);
+        tesbih.performClick();
+        assertEquals(1, BoncukSesi.sayac);
+        float normal = BoncukSesi.sonPerde;
+        a.findViewById(R.id.zikir_plus).performClick();
+        a.findViewById(R.id.zikir_minus).performClick();
+        assertEquals(3, BoncukSesi.sayac);
+        // Durak boncuğu daha tok
+        Prefs.setZikirCount(app, 32);
+        Prefs.setZikirTarget(app, 100);
+        tesbih.performClick();
+        assertEquals(4, BoncukSesi.sayac);
+        assertTrue(BoncukSesi.sonPerde < normal * 0.9f);
+        // Telefon sessizde
+        android.media.AudioManager am = (android.media.AudioManager) app.getSystemService(
+                android.content.Context.AUDIO_SERVICE);
+        am.setRingerMode(android.media.AudioManager.RINGER_MODE_SILENT);
+        tesbih.performClick();
+        assertEquals(4, BoncukSesi.sayac);
+        am.setRingerMode(android.media.AudioManager.RINGER_MODE_NORMAL);
+        // Düğmeyle kapatılır
+        android.widget.Button ses = (android.widget.Button) a.findViewById(R.id.tesbih_ses);
+        assertEquals("Ses\nAçık", ses.getText().toString());
+        ses.performClick();
+        assertEquals("Ses\nKapalı", ses.getText().toString());
+        tesbih.performClick();
+        assertEquals(4, BoncukSesi.sayac);
+        ses.performClick();
+        assertEquals("açılınca örnek çalar", 5, BoncukSesi.sayac);
+    }
+
+    /** Boncuklar ne dururken ne kayarken iç içe girer; çekerken araları açılır. */
+    @Test
+    public void boncuklarAyrik() throws Exception {
+        TesbihView t = new TesbihView(Tema.baglam(app), null);
+        for (int[] b : new int[][] {{752, 1100}, {720, 700}, {1000, 1700}, {600, 420}}) {
+            t.layout(0, 0, b[0], b[1]);
+            for (int yon = -1; yon <= 1; yon += 2) {
+                for (int i = 0; i <= 20; i++) {
+                    float enAz = t.enAzBosluk(yon * i / 20f);
+                    assertTrue(b[0] + "x" + b[1] + " faz " + yon * i / 20f + ": " + enAz, enAz > 0.15f);
+                }
+            }
+        }
+        assertTrue("çekerken ara açılır", TesbihView.kayma(0.5f, 1) - TesbihView.kayma(0.5f, 0) > 0.5f);
+        assertEquals(0f, TesbihView.kayma(0f, 0), 0f);
+        assertEquals(0f, TesbihView.kayma(0f, 1), 0f);
     }
 
     @Test

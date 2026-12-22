@@ -29,7 +29,8 @@ final class ZikirPage extends Page {
     private final ZikirView dial;
     private final TesbihView tesbih;
     private final TextView targetText;
-    private final Button renkButton;
+    private final Button renkButton, sesButton;
+    private final BoncukSesi boncukSesi = new BoncukSesi();
 
     ZikirPage(MainActivity a, ViewGroup parent) {
         super(a, parent, R.layout.page_zikir);
@@ -48,6 +49,14 @@ final class ZikirPage extends Page {
                 Prefs.sp(activity).edit().putInt("tesbihRenk",
                         (renkIndis() + 1) % TesbihView.RENKLER.length).apply();
                 gorunumuUygula();
+            }
+        });
+        sesButton = (Button) view.findViewById(R.id.tesbih_ses);
+        sesButton.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                BoncukSesi.ayarla(activity, !BoncukSesi.acik(activity));
+                gorunumuUygula();
+                boncukSesi.cal(activity, false); // açılınca örnek olarak bir kez çalar
             }
         });
         view.findViewById(R.id.zikir_plus).setOnClickListener(new View.OnClickListener() {
@@ -90,11 +99,16 @@ final class ZikirPage extends Page {
         boolean t = tesbihGorunumu(activity);
         dial.setVisibility(t ? View.GONE : View.VISIBLE);
         tesbih.setVisibility(t ? View.VISIBLE : View.GONE);
-        renkButton.setVisibility(t ? View.VISIBLE : View.GONE);
+        view.findViewById(R.id.tesbih_dugmeler).setVisibility(t ? View.VISIBLE : View.GONE);
+        if (t) boncukSesi.hazirla(activity); else boncukSesi.birak();
+        boolean ses = BoncukSesi.acik(activity);
+        sesButton.setText(ses ? "Ses\nAçık" : "Ses\nKapalı");
+        sesButton.setContentDescription("Boncuk sesi " + (ses ? "açık" : "kapalı") + ". Değiştirmek için dokunun.");
+        Ui.onOff(sesButton, ses);
         view.findViewById(R.id.zikir_intro).setVisibility(t ? View.GONE : View.VISIBLE);
         int i = renkIndis();
         tesbih.setRenk(TesbihView.RENKLER[i]);
-        renkButton.setText("Renk: " + TesbihView.RENK_ADLARI[i]);
+        renkButton.setText("Renk\n" + TesbihView.RENK_ADLARI[i]);
         renkButton.setContentDescription("Tesbih rengi " + TesbihView.RENK_ADLARI[i] + ". Değiştirmek için dokunun.");
         // Başlıktaki düğme diğer görünüme geçirir.
         Ui.headerAction(view, t ? R.drawable.ic_zikir : R.drawable.ic_tesbih, t ? "Sayaç" : "Tesbih",
@@ -104,7 +118,10 @@ final class ZikirPage extends Page {
     }
 
     @Override
-    void onHide() { view.setKeepScreenOn(false); }
+    void onHide() {
+        view.setKeepScreenOn(false);
+        boncukSesi.birak();
+    }
 
     void show() {
         int n = Prefs.zikirCount(activity), t = Prefs.zikirTarget(activity);
@@ -129,6 +146,9 @@ final class ZikirPage extends Page {
         int after = Math.max(0, before + delta);
         Prefs.setZikirCount(activity, after);
         show();
+        if (after != before && tesbihGorunumu(activity)) {
+            boncukSesi.cal(activity, Math.max(before, after) % TesbihView.DURAK == 0);
+        }
         if (delta > 0) {
             if (locked()) {
                 vibrateTarget();

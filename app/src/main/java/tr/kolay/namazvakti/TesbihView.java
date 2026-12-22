@@ -12,7 +12,7 @@ import android.graphics.Shader;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
-import android.view.animation.DecelerateInterpolator;
+import android.view.animation.LinearInterpolator;
 
 /**
  * Tesbih görünümü: ekranı çapraz geçen bir ipe dizili, parlak (üç boyutlu görünen) boncuklar.
@@ -34,9 +34,14 @@ public class TesbihView extends View {
     private final Paint yazi = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path yol = new Path();
     private final PathMeasure olcu = new PathMeasure();
-    private final float[] nokta = new float[2];
+    private final float[] nokta = new float[2], egim = new float[2];
     private final float density;
-    private float uzunluk, aralik, rMax;
+    private float uzunluk, rMax;
+    /** Boncuk yuvalarının ipteki yeri (başlangıçtan uzaklık); ORTA numaralı yuvadaki boncuk çekilmiş olandır. */
+    private float[] yuva = new float[0];
+    private int orta;
+    /** Dinlenirken iki boncuk arasında kalan boşluk (en büyük boncuk yarıçapının oranı). */
+    static final float BOSLUK = 0.34f;
     private int count, target = 33, renk = RENKLER[0];
     private boolean locked;
     /** Kayma animasyonu: +1 → 0 (ileri sayınca), −1 → 0 (geri alınca). */
@@ -78,8 +83,8 @@ public class TesbihView extends View {
     private void kaydir(int yon) {
         if (anim != null) anim.cancel();
         anim = ValueAnimator.ofFloat(yon, 0f);
-        anim.setDuration(220);
-        anim.setInterpolator(new DecelerateInterpolator());
+        anim.setDuration(300);
+        anim.setInterpolator(new LinearInterpolator()); // yumuşatma kayma() içinde
         anim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
             @Override public void onAnimationUpdate(ValueAnimator va) {
                 faz = (Float) va.getAnimatedValue();
@@ -105,8 +110,65 @@ public class TesbihView extends View {
         olcu.setPath(yol, false);
         uzunluk = olcu.getLength();
         rMax = Math.min(w * 0.115f, h * 0.10f);
-        aralik = rMax * 1.62f;
+        yuvalariDiz();
         ip.setStrokeWidth(Math.max(2f, 2.2f * density));
+    }
+
+    /**
+     * Yuvaları ortadan iki yana dizer: komşu iki boncuğun arası, yarıçapları toplamı + boşluktur;
+     * böylece boncuklar hiçbir zaman iç içe girmez.
+     */
+    private void yuvalariDiz() {
+        java.util.ArrayList<Float> l = new java.util.ArrayList<Float>();
+        float s = uzunluk * 0.42f;
+        l.add(s);
+        while (s < uzunluk + 3 * rMax) l.add(s = komsu(s, 1));
+        s = l.get(0);
+        orta = 0;
+        while (s > -3 * rMax) {
+            l.add(0, s = komsu(s, -1));
+            orta++;
+        }
+        yuva = new float[l.size()];
+        for (int i = 0; i < yuva.length; i++) yuva[i] = l.get(i);
+    }
+
+    private float komsu(float s, int yon) {
+        float r = rMax * olcek(s / uzunluk), d = 2 * r;
+        for (int i = 0; i < 6; i++) d = r + rMax * olcek((s + yon * d) / uzunluk) + BOSLUK * rMax;
+        return s + yon * d;
+    }
+
+    /** Kesirli yuva numarasının ipteki yeri (iki yuva arasında kayarken). */
+    private float yer(float i) {
+        int a = Math.max(0, Math.min(yuva.length - 2, (int) Math.floor(i)));
+        return yuva[a] + (yuva[a + 1] - yuva[a]) * (i - a);
+    }
+
+    /**
+     * k. boncuğun (0: çekilen) yuvasından uzaklığı. Çekilen boncuk önce gider, sıradakiler arkadan
+     * gelir: aralarında gerçek tesbihteki gibi kısa bir süre boş ip görünür. faz: 1 → 0 ileri, −1 → 0 geri.
+     */
+    static float kayma(float faz, int k) {
+        float p = 1 - Math.abs(faz);
+        boolean onde = faz >= 0 ? k <= 0 : k > 0;
+        float x = Math.max(0f, Math.min(1f, onde ? p / 0.55f : (p - 0.35f) / 0.65f));
+        float kalan = (1 - x) * (1 - x);
+        return faz >= 0 ? kalan : -kalan;
+    }
+
+    /** Test için: verilen fazda görünen komşu boncuklar arasındaki en küçük boşluk (rMax oranı, düz çizgiyle). */
+    float enAzBosluk(float f) {
+        float enAz = Float.MAX_VALUE, px = 0, py = 0, pr = -1;
+        for (int i = 0; i < yuva.length; i++) {
+            float s = yer(i + kayma(f, i - orta));
+            if (s < 0 || s > uzunluk) continue;
+            olcu.getPosTan(s, nokta, null);
+            float r = rMax * olcek(s / uzunluk);
+            if (pr >= 0) enAz = Math.min(enAz, (float) Math.hypot(nokta[0] - px, nokta[1] - py) - r - pr);
+            px = nokta[0]; py = nokta[1]; pr = r;
+        }
+        return enAz / rMax;
     }
 
     /** Boncuğun ipteki yerine göre büyüklüğü: ortadaki (çekilen) boncuk en büyük görünür. */
@@ -139,16 +201,14 @@ public class TesbihView extends View {
         ip.setColor(karistir(renk, 0xFF000000, 0.35f));
         c.drawPath(yol, ip);
 
-        // Boncuklar: ortadaki boncuk (merkez) o an çekilen boncuktur.
-        float merkez = uzunluk * 0.40f;
-        int adet = (int) (uzunluk / aralik) + 3;
-        int ortaIndis = Math.round(merkez / aralik);
-        for (int k = adet; k >= -2; k--) { // arkadan öne: sağ üstten sol alta
-            float s = merkez + (k - ortaIndis + faz) * aralik;
-            if (s < -aralik || s > uzunluk + aralik) continue;
-            olcu.getPosTan(Math.max(0, Math.min(uzunluk, s)), nokta, null);
+        // Boncuklar: ortadaki boncuk (k = 0) o an çekilen boncuktur.
+        for (int i = yuva.length - 1; i >= 0; i--) { // arkadan öne: sağ üstten sol alta
+            int k = i - orta;
+            float s = yer(i + kayma(faz, k));
+            if (s < 0 || s > uzunluk) continue;
+            olcu.getPosTan(s, nokta, egim);
             float r = rMax * olcek(s / uzunluk);
-            int id = count + (k - ortaIndis);
+            int id = count + k;
             boolean durak = id > 0 && id % DURAK == 0;
             ciz(c, nokta[0], nokta[1], durak ? r * 0.82f : r, durak ? durakRengi() : renk, durak);
         }
@@ -160,7 +220,9 @@ public class TesbihView extends View {
     }
 
     private void ciz(Canvas c, float x, float y, float r, int col, boolean durak) {
-        float ry = durak ? r * 1.25f : r; // durak boncuğu biraz uzun (yumurta biçimi)
+        float ry = durak ? r * 1.22f : r; // durak boncuğu biraz uzun (yumurta biçimi), ip boyunca yatar
+        c.save();
+        if (durak) c.rotate((float) Math.toDegrees(Math.atan2(egim[1], egim[0])) + 90, x, y);
         c.drawOval(x - r + r * 0.12f, y - ry + r * 0.22f, x + r + r * 0.12f, y + ry + r * 0.22f, golge);
         boncuk.setShader(new RadialGradient(x - r * 0.35f, y - ry * 0.4f, r * 1.45f,
                 new int[] {karistir(col, 0xFFFFFFFF, 0.55f), col, karistir(col, 0xFF000000, 0.5f)},
@@ -168,6 +230,7 @@ public class TesbihView extends View {
         c.drawOval(x - r, y - ry, x + r, y + ry, boncuk);
         parlak.setColor(Color.argb(170, 255, 255, 255));
         c.drawOval(x - r * 0.58f, y - ry * 0.66f, x - r * 0.12f, y - ry * 0.30f, parlak);
+        c.restore();
     }
 
     static int karistir(int a, int b, float t) {

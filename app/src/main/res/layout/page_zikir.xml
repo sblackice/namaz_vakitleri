@@ -83,17 +83,35 @@
             android:layout_marginBottom="84dp"
             android:visibility="gone" />
 
-        <!-- Tesbih görünümünde sol üst: boncuk rengi -->
-        <Button
-            android:id="@+id/tesbih_renk"
-            style="@style/BigButton"
-            android:layout_width="wrap_content"
+        <!-- Tesbih görünümünde sol üst: boncuk rengi ve boncuk sesi -->
+        <LinearLayout
+            android:id="@+id/tesbih_dugmeler"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_gravity="top|start"
-            android:minHeight="64dp"
-            android:paddingStart="14dp"
-            android:paddingEnd="14dp"
-            android:textSize="18sp"
-            android:visibility="gone" />
+            android:layout_marginEnd="140dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <Button
+                android:id="@+id/tesbih_renk"
+                style="@style/BigButton"
+                android:layout_width="0dp"
+                android:layout_weight="1.25"
+                android:minHeight="72dp"
+                android:padding="4dp"
+                android:textSize="18sp" />
+
+            <Button
+                android:id="@+id/tesbih_ses"
+                style="@style/BigButton"
+                android:layout_width="0dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:minHeight="72dp"
+                android:padding="4dp"
+                android:textSize="18sp" />
+        </LinearLayout>
 
         <!-- Sol alt: bir eksilt / bir artır -->
         <LinearLayout
