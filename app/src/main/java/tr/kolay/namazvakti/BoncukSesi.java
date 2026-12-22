@@ -7,13 +7,10 @@ import android.media.SoundPool;
 
 /**
  * Tesbih çekerken çıkan boncuk sesi: iki boncuğun birbirine değmesindeki kısa "tık".
- * Sesler tools/bildirim_sesleri_uret.py ile sentezlendi (tesbih_1..3.ogg). Gerçek tesbihteki gibi
- * her tık biraz farklı olsun diye üç kayıt sırayla, hafif değişen perdeyle çalınır.
+ * Sesler tools/bildirim_sesleri_uret.py ile sentezlendi (tesbih_1.ogg); her çekişte aynı ses çalar.
  * Telefon sessizde ya da titreşimdeyken (ör. camide) ses çıkmaz.
  */
 final class BoncukSesi {
-    private static final int[] KAYITLAR = {R.raw.tesbih_1, R.raw.tesbih_2, R.raw.tesbih_3};
-    private static final float[] PERDE = {1f, 0.96f, 1.04f, 0.98f, 1.02f};
     /** Durak boncuğu daha iri olduğu için sesi daha toktur. */
     static final float DURAK_PERDE = 0.78f;
 
@@ -22,8 +19,7 @@ final class BoncukSesi {
     static float sonPerde;
 
     private SoundPool havuz;
-    private final int[] no = new int[KAYITLAR.length];
-    private int sira;
+    private int no;
 
     static boolean acik(Context c) { return Prefs.sp(c).getBoolean("tesbihSes", true); }
 
@@ -37,16 +33,15 @@ final class BoncukSesi {
                         .setUsage(AudioAttributes.USAGE_MEDIA)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
                 .build();
-        for (int i = 0; i < no.length; i++) no[i] = havuz.load(c, KAYITLAR[i], 1);
+        no = havuz.load(c, R.raw.tesbih_1, 1);
     }
 
     void cal(Context c, boolean durak) {
         if (havuz == null || !acik(c)) return;
         AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
         if (am != null && am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) return;
-        float perde = PERDE[sira % PERDE.length] * (durak ? DURAK_PERDE : 1f);
-        havuz.play(no[sira % no.length], 1f, 1f, 1, 0, perde);
-        sira++;
+        float perde = durak ? DURAK_PERDE : 1f;
+        havuz.play(no, 1f, 1f, 1, 0, perde);
         sayac++;
         sonPerde = perde;
     }

@@ -10,7 +10,7 @@ kullanılmaz; bu yüzden telif sorunu yoktur (CC0 / kamu malı sayılabilir).
   bildirim_7 "Kristal"      : cam bardağa dokunur gibi iki parlak ton
   bildirim_8 "Guguk kuşu"   : guguk kuşunun iki notalık ("guk-kuu") ötüşü, iki kez
   bildirim_9 "Bülbül"       : giderek güçlenen uzun ıslıklar, hızlı şakıma ve bitiş süsü
-Tesbih boncuğu sesi: tesbih_1..3 (iki boncuğun değmesi; yaklaşık 60 ms).
+Tesbih boncuğu sesi: tesbih_1 (iki boncuğun değmesi; yaklaşık 30 ms).
 Çıktı: Ogg Vorbis (Android'in bildirim sesleri için önerdiği biçim), mono 44,1 kHz.
 Bütün seslerin algılanan yüksekliği aynı seviyeye (RMS) getirilir.
 Kullanım: python3 tools/bildirim_sesleri_uret.py   (ffmpeg + libvorbis gerekir) -> app/src/main/res/raw/bildirim_N.ogg
@@ -116,18 +116,25 @@ def guguk(freq, dur, level=1.0):
     return level * s / np.max(np.abs(s))
 
 
-def boncuk(temel, r):
-    """İki boncuğun değmesi: çok kısa sönen tiz çınlamalar + temas gürültüsü, ardından hafif ikinci değme."""
+def boncuk():
+    """Boncuk sesi: kullanıcının örnek videosundaki "tık"ın ölçülerine (tonlar, sönmeler, art arda üç
+    küçük değme) göre sentezlenir; videodan ses kopyalanmaz."""
+    ton = [2724, 4076, 5023, 6063, 1598]        # Hz
+    sonme = [4.14, 0.86, 0.92, 3.31, 1.44]  # ms
+    faz = [0.17, 6.28, 2.94, 1.82, 0.96]
+    vurus = [  # (an ms, tonların genlikleri)
+        (1.44, [0.121, 0.572, 0.404, -0.148, 0.029]),
+        (4.51, [-0.044, 1.410, 1.390, 0.031, 0.048]),
+        (9.81, [-0.052, 0.349, -0.337, 0.004, -0.012]),
+    ]
     n = int(SR * 0.09)
-    t = np.arange(n) / SR
-    vur = np.zeros(n)
-    for mult, amp, dec in [(1.0, 1.0, 0.0075), (1.47, 0.65, 0.005), (2.13, 0.4, 0.003), (0.42, 0.45, 0.010)]:
-        vur += amp * np.sin(2 * np.pi * temel * mult * t + r.uniform(0, 1)) * np.exp(-t / dec)
-    vur += 0.5 * r.normal(0, 1, n) * np.exp(-t / 0.0012)
-    vur *= np.minimum(1.0, t / 0.0002)
-    s = vur.copy()
-    d = int(SR * r.uniform(0.017, 0.023))
-    s[d:] += 0.28 * vur[:-d]
+    t = np.arange(n) / SR * 1000
+    s = np.zeros(n)
+    for at, genlik in vurus:
+        u = t - at
+        acilis = 1 / (1 + np.exp(-np.clip(u / 0.887, -50, 50)))
+        for f, d, p, a in zip(ton, sonme, faz, genlik):
+            s += a * acilis * np.exp(-np.maximum(u, 0) / d) * np.sin(2 * np.pi * f * u / 1000 + p)
     return s / np.max(np.abs(s))
 
 
@@ -219,9 +226,7 @@ place(t, chirp(2300, 3900, 0.24, 0.9, vib=0.015, vib_hz=24, curve=1.6), at)
 save("bildirim_9", t)
 
 # Tesbih boncuğu
-br = np.random.default_rng(33)
-for i, f in enumerate([3300.0, 3550.0, 3120.0]):
-    save("tesbih_%d" % (i + 1), boncuk(f, br), sessiz_son=0.02, tepe_hedef=0.85)
+save("tesbih_1", boncuk(), sessiz_son=0.02, tepe_hedef=0.85)
 
 for i in range(1, 10):
     p = os.path.join(OUT, "bildirim_%d.ogg" % i)
