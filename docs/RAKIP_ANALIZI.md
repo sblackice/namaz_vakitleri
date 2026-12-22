@@ -40,9 +40,10 @@ Sadece onlarda olanlar (açıklamalarına göre):
 
 ## Bu sürümde eklenenler (3.4)
 
-1. **Kaza Namazı Takibi.** Altı ayrı sayaç var: beş vakit ve vitir. Toplu ekleme ve sıfırlama da yapılabiliyor. Sayılar yalnızca telefonda saklanıyor.
-2. **Zekât Hesaplama.** Diyanet ölçüsü kullanılıyor: nisap 80,18 gram altın, oran kırkta bir (%2,5). Kaynak: Diyanet Zekât broşürü, https://webdosya.diyanet.gov.tr/ramazan/UserFiles/00000000-0000-0000-0000-000000000000/2017/5/26/0de9ef51-1b0a-4602-bfda-ef68727b299b.pdf
-3. **En Yakın Cami geliştirmeleri:**
+1. **Kaza Namazı Takibi** ve **Zekât Hesaplama** denendi, sonra sizin isteğinizle kaldırıldı.
+2. **Menü** 3 sütunlu kutular hâlinde yeniden tasarlandı.
+3. **Zikirmatik'e tesbih görünümü** eklendi. İstenirse eski sayaç görünümüne dönülebiliyor.
+4. **En Yakın Cami geliştirmeleri:**
    - Yürüme süresi tahmini. Saatte 5 km yürüme hızı alınıyor; kuş uçuşu mesafeye yolların dolambaçlı olması için %25 ekleniyor. Bu bir tahmindir.
    - Arama alanı seçilebiliyor: 1, 3, 5, 10 veya 25 km. Seçilen alanda az cami çıkarsa arama 10 km'ye genişliyor.
    - Son bulunan liste telefonda saklanıyor. İnternet yokken bu liste, şu anki konuma göre yeniden sıralanıp gösteriliyor.

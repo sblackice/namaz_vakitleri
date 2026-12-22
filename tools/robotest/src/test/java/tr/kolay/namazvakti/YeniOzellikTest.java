@@ -6,7 +6,6 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Application;
-import android.widget.EditText;
 import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +20,7 @@ import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.shadows.ShadowLooper;
 
-/** Kaza Namazı Takibi, Zekât Hesaplama ve En Yakın Cami yenilikleri. */
+/** En Yakın Cami yenilikleri, ızgara menü ve tesbih görünümü. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, qualifiers = "w400dp-h860dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -47,71 +46,45 @@ public class YeniOzellikTest {
         return a;
     }
 
-    // ---- Zekât ----
+    // ---- Tesbih ----
 
     @Test
-    public void zekatHesabiDiyanetOlcusuyle() {
-        // Gram altın 3000 TL ise nisap 80,18 × 3000 = 240.540 TL.
-        double[] r = ZekatPage.hesapla(3000, 300000, 20000);
-        assertEquals(280000, r[0], 0.001);
-        assertEquals(240540, r[1], 0.001);
-        assertEquals(7000, r[2], 0.001); // kırkta bir
-        // Nisabın altında: zekât yok
-        assertEquals(0, ZekatPage.hesapla(3000, 240000, 0)[2], 0);
-        // Fiyat girilmemiş: zekât yok
-        assertEquals(0, ZekatPage.hesapla(0, 1000000, 0)[2], 0);
-        // Borç varlıktan çoksa net 0
-        assertEquals(0, ZekatPage.hesapla(3000, 1000, 5000)[0], 0);
+    public void zikirmatikTesbihGorunumu() throws Exception {
+        Prefs.setZikirCount(app, 31);
+        MainActivity a = ac(R.id.menu_zikir, MainActivity.ZIKIR);
+        android.view.View tesbih = a.findViewById(R.id.tesbih_view);
+        assertEquals(android.view.View.GONE, tesbih.getVisibility());
+        android.view.View gecis = ((android.view.View) a.findViewById(R.id.zikir_root).getParent())
+                .findViewById(R.id.header_action);
+        gecis.performClick();
+        assertEquals(android.view.View.VISIBLE, tesbih.getVisibility());
+        assertEquals(android.view.View.GONE, a.findViewById(R.id.zikir_view).getVisibility());
+        assertTrue(ZikirPage.tesbihGorunumu(app));
+        tesbih.performClick();
+        assertEquals(32, Prefs.zikirCount(app));
+        assertEquals(32, ((TesbihView) tesbih).count());
+        android.widget.Button renk = (android.widget.Button) a.findViewById(R.id.tesbih_renk);
+        assertEquals("Renk: Gül", renk.getText().toString());
+        renk.performClick();
+        assertEquals("Renk: Kehribar", renk.getText().toString());
+        renk.performClick();
+        renk.performClick();
+        renk.performClick();
+        renk.performClick();
+        renk.performClick();
+        assertEquals("Renk: Gül", renk.getText().toString());
+        ShadowLooper.idleMainLooper(1000, java.util.concurrent.TimeUnit.MILLISECONDS);
+        TestUtil.screenshot(a, "26-tesbih");
+        // Sayaç görünümüne geri dönüş
+        gecis.performClick();
+        assertEquals(android.view.View.VISIBLE, a.findViewById(R.id.zikir_view).getVisibility());
+        assertFalse(ZikirPage.tesbihGorunumu(app));
     }
 
     @Test
-    public void sayiYazimlari() {
-        assertEquals(1234.5, ZekatPage.sayi("1.234,5"), 1e-9);
-        assertEquals(1234.5, ZekatPage.sayi("1234.5"), 1e-9);
-        assertEquals(1234.5, ZekatPage.sayi("1234,5"), 1e-9);
-        assertEquals(300000, ZekatPage.sayi("300.000"), 1e-9);
-        assertEquals(1500000, ZekatPage.sayi("1.500.000"), 1e-9);
-        assertEquals(0, ZekatPage.sayi(""), 0);
-        assertEquals(0, ZekatPage.sayi("abc"), 0);
-        assertEquals(0, ZekatPage.sayi("-5"), 0);
-    }
-
-    @Test
-    public void zekatSayfasi() throws Exception {
-        MainActivity a = ac(R.id.menu_zekat, MainActivity.ZEKAT);
-        TextView sonuc = (TextView) a.findViewById(R.id.zekat_sonuc);
-        assertTrue(sonuc.getText().toString().contains("gram altın"));
-        android.view.View list = a.findViewById(R.id.zekat_list);
-        ((EditText) list.findViewWithTag("zkGram")).setText("3000");
-        ((EditText) list.findViewWithTag("zkNakit")).setText("300.000");
-        ((EditText) list.findViewWithTag("zkBorc")).setText("20000");
-        assertTrue(sonuc.getText().toString(), sonuc.getText().toString().contains("7.000,00 TL"));
-        TestUtil.screenshot(a, "27-zekat");
-    }
-
-    // ---- Kaza ----
-
-    @Test
-    public void kazaSayaci() throws Exception {
-        MainActivity a = ac(R.id.menu_kaza, MainActivity.KAZA);
-        android.view.View list = a.findViewById(R.id.kaza_list);
-        TextView toplam = (TextView) a.findViewById(R.id.kaza_toplam);
-        assertTrue(toplam.getText().toString().contains("kayıtlı değil"));
-        list.findViewWithTag("kaza_arti_0").performClick();
-        list.findViewWithTag("kaza_arti_0").performClick();
-        list.findViewWithTag("kaza_eksi_0").performClick();
-        assertEquals(1, KazaPage.sayi(a, 0));
-        KazaPage.topluEkle(a, 365);
-        assertEquals(366, KazaPage.sayi(a, 0));
-        assertEquals(365, KazaPage.sayi(a, 5));
-        assertEquals(366 + 365 * 5, KazaPage.toplam(a));
-        // 0'ın altına inmez
-        for (int i = 0; i < 400; i++) KazaPage.degistir(a, 5, -1);
-        assertEquals(0, KazaPage.sayi(a, 5));
-        a.recreate();
-        assertEquals(366, KazaPage.sayi(app, 0));
-        KazaPage.ayarla(app, 5, 365);
-        TestUtil.screenshot(ac(R.id.menu_kaza, MainActivity.KAZA), "26-kaza");
+    public void boncukBoyu() {
+        assertTrue(TesbihView.olcek(0.4f) > TesbihView.olcek(0.95f));
+        assertTrue(TesbihView.olcek(0f) >= 0.62f);
     }
 
     // ---- Cami ----

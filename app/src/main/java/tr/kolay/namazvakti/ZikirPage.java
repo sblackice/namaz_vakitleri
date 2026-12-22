@@ -27,15 +27,28 @@ import android.widget.TextView;
  */
 final class ZikirPage extends Page {
     private final ZikirView dial;
+    private final TesbihView tesbih;
     private final TextView targetText;
+    private final Button renkButton;
 
     ZikirPage(MainActivity a, ViewGroup parent) {
         super(a, parent, R.layout.page_zikir);
         Ui.header(view, "Menü", a.getString(R.string.menu_zikir));
         dial = (ZikirView) view.findViewById(R.id.zikir_view);
         targetText = (TextView) view.findViewById(R.id.zikir_target);
-        dial.setOnClickListener(new View.OnClickListener() {
+        tesbih = (TesbihView) view.findViewById(R.id.tesbih_view);
+        renkButton = (Button) view.findViewById(R.id.tesbih_renk);
+        View.OnClickListener say = new View.OnClickListener() {
             @Override public void onClick(View v) { add(1); }
+        };
+        dial.setOnClickListener(say);
+        tesbih.setOnClickListener(say);
+        renkButton.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                Prefs.sp(activity).edit().putInt("tesbihRenk",
+                        (renkIndis() + 1) % TesbihView.RENKLER.length).apply();
+                gorunumuUygula();
+            }
         });
         view.findViewById(R.id.zikir_plus).setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { add(1); }
@@ -54,7 +67,40 @@ final class ZikirPage extends Page {
     @Override
     void onShow() {
         view.setKeepScreenOn(true); // zikir çekerken ekran kararmasın
+        gorunumuUygula();
         show();
+    }
+
+    // ---- Görünüm: sayaç ya da tesbih ----
+
+    static boolean tesbihGorunumu(Context c) { return Prefs.sp(c).getBoolean("tesbihGorunum", false); }
+
+    int renkIndis() {
+        int i = Prefs.sp(activity).getInt("tesbihRenk", 0);
+        return i >= 0 && i < TesbihView.RENKLER.length ? i : 0;
+    }
+
+    void gorunumDegistir() {
+        Prefs.sp(activity).edit().putBoolean("tesbihGorunum", !tesbihGorunumu(activity)).apply();
+        gorunumuUygula();
+        show();
+    }
+
+    void gorunumuUygula() {
+        boolean t = tesbihGorunumu(activity);
+        dial.setVisibility(t ? View.GONE : View.VISIBLE);
+        tesbih.setVisibility(t ? View.VISIBLE : View.GONE);
+        renkButton.setVisibility(t ? View.VISIBLE : View.GONE);
+        view.findViewById(R.id.zikir_intro).setVisibility(t ? View.GONE : View.VISIBLE);
+        int i = renkIndis();
+        tesbih.setRenk(TesbihView.RENKLER[i]);
+        renkButton.setText("Renk: " + TesbihView.RENK_ADLARI[i]);
+        renkButton.setContentDescription("Tesbih rengi " + TesbihView.RENK_ADLARI[i] + ". Değiştirmek için dokunun.");
+        // Başlıktaki düğme diğer görünüme geçirir.
+        Ui.headerAction(view, t ? R.drawable.ic_zikir : R.drawable.ic_tesbih, t ? "Sayaç" : "Tesbih",
+                new View.OnClickListener() {
+                    @Override public void onClick(View v) { gorunumDegistir(); }
+                });
     }
 
     @Override
@@ -63,6 +109,7 @@ final class ZikirPage extends Page {
     void show() {
         int n = Prefs.zikirCount(activity), t = Prefs.zikirTarget(activity);
         dial.set(n, t, locked());
+        tesbih.set(n, t, locked());
         targetText.setText(String.valueOf(t));
     }
 
@@ -87,7 +134,7 @@ final class ZikirPage extends Page {
                 vibrateTarget();
                 askContinue();
             } else {
-                dial.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                (tesbihGorunumu(activity) ? tesbih : dial).performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
             }
         }
     }

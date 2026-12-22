@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Zikirmatik: ortada büyük düğme ve kadran; sağ üstte hedef; sol altta − / +; sağ altta Sıfırla. -->
+<!-- Zikirmatik: iki görünüm (sayaç ya da tesbih); sayaçta ortada büyük düğme ve kadran; sağ üstte hedef; sol altta − / +; sağ altta Sıfırla. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -73,6 +73,27 @@
             android:layout_height="match_parent"
             android:layout_marginTop="76dp"
             android:layout_marginBottom="84dp" />
+
+        <!-- Tesbih görünümü (Zikirmatik'in ikinci görünümü; başlıktaki düğmeyle seçilir) -->
+        <tr.kolay.namazvakti.TesbihView
+            android:id="@+id/tesbih_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginTop="76dp"
+            android:layout_marginBottom="84dp"
+            android:visibility="gone" />
+
+        <!-- Tesbih görünümünde sol üst: boncuk rengi -->
+        <Button
+            android:id="@+id/tesbih_renk"
+            style="@style/BigButton"
+            android:layout_width="wrap_content"
+            android:layout_gravity="top|start"
+            android:minHeight="64dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:textSize="18sp"
+            android:visibility="gone" />
 
         <!-- Sol alt: bir eksilt / bir artır -->
         <LinearLayout

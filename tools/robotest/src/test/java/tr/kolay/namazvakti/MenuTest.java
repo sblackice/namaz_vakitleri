@@ -77,11 +77,13 @@ public class MenuTest {
         ShadowLooper.idleMainLooper();
 
         LinearLayout items = (LinearLayout) a.findViewById(R.id.menu_items);
-        String[] labels = {"Kur'an-ı Kerim", "Namaz Nasıl Kılınır", "Abdest ve Gusül", "32 Farz", "İmsakiye", "Kaza Namazı Takibi", "Zekât Hesaplama", "En Yakın Cami", "Esmâ-ül Hüsnâ", "Zikirmatik", "Renk Teması"};
-        assertEquals(labels.length, items.getChildCount());
+        String[] labels = {"Kur'an-ı Kerim", "Namaz Nasıl Kılınır", "Abdest ve Gusül", "32 Farz", "İmsakiye", "En Yakın Cami", "Esmâ-ül Hüsnâ", "Zikirmatik", "Renk Teması"};
+        // 3 sütunlu ızgara: 9 bölüm = 3 satır
+        assertEquals((labels.length + MenuPage.SUTUN - 1) / MenuPage.SUTUN, items.getChildCount());
         for (int i = 0; i < labels.length; i++) {
-            assertEquals(labels[i], ((TextView) items.getChildAt(i).findViewById(R.id.menu_label))
-                    .getText().toString());
+            android.view.View tile = items.findViewById(MenuPage.IDS[i]);
+            assertEquals(labels[i], ((TextView) tile.findViewById(R.id.menu_label)).getText().toString());
+            assertEquals(i / MenuPage.SUTUN, items.indexOfChild((android.view.View) tile.getParent()));
         }
         // Menü bir pencere değil, sayfanın tamamını kaplar (alt menünün üstüne kadar).
         TestUtil.layout(a);

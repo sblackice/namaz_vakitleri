@@ -12,7 +12,7 @@ Kısaca: Uygulamada hesap, reklam, analiz (istatistik) veya takip aracı yoktur.
 - "Eksik Cami Bildir" düğmesine dokunursanız tarayıcıda OpenStreetMap not sayfası bulunduğunuz konumla açılır; yazdığınız not OpenStreetMap'te herkese açık olarak yayımlanır.
 
 ## 2. Telefonda kalan bilgiler
-Seçtiğiniz şehir, ayarlar, zikir sayısı, kaza namazı sayıları, zekât hesabına yazdığınız sayılar, son bulunan cami listesi, seçtiğiniz ezan ses dosyası ve bildirim tercihleri yalnızca telefonunuzda saklanır. Uygulamayı kaldırınca silinir.
+Seçtiğiniz şehir, ayarlar, zikir sayısı, son bulunan cami listesi, seçtiğiniz ezan ses dosyası ve bildirim tercihleri yalnızca telefonunuzda saklanır. Uygulamayı kaldırınca silinir.
 
 ## 3. İzinler
 - Konum: Yalnızca yukarıdaki amaçlar için.
