@@ -68,5 +68,18 @@
             android:textColor="?attr/colTextPast"
             android:textSize="16sp"
             android:textStyle="italic" />
+
+        <Button
+            android:id="@+id/paylas"
+            android:focusable="false"
+            style="@style/BigButton"
+            android:layout_width="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:minHeight="52dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="↗ Paylaş"
+            android:textSize="18sp" />
     </LinearLayout>
 </LinearLayout>

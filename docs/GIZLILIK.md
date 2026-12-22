@@ -1,6 +1,6 @@
 # Gizlilik Politikası — Namaz Vakitleri
 
-Son güncelleme: 20 Aralık 2026
+Son güncelleme: 23 Aralık 2026
 
 Kısaca: Uygulamada hesap, reklam, analiz (istatistik) veya takip aracı yoktur. Geliştiricinin bir sunucusu yoktur; uygulama geliştiriciye hiçbir veri göndermez.
 
@@ -9,10 +9,11 @@ Kısaca: Uygulamada hesap, reklam, analiz (istatistik) veya takip aracı yoktur.
 - Otomatik konum: Açarsanız uygulama yalnızca ekrandayken konumunuza bakar. Arka planda konum okunmaz.
 - En Yakın Cami (isteğe bağlı): Bu sayfayı açtığınızda konumunuzun koordinatları, çevredeki camileri bulmak için OpenStreetMap verisi sunan Overpass ve Nominatim sunucularına (overpass-api.de, overpass.kumi.systems, maps.mail.ru ve nominatim.openstreetmap.org) gönderilir. Harita görüntüleri tile.openstreetmap.org'dan indirilir. Bu sunucular, internetteki her bağlantıda olduğu gibi IP adresinizi görebilir; kendi gizlilik kuralları geçerlidir.
 - "Yol tarifi" düğmesine dokunursanız seçtiğiniz caminin konumu Google Haritalar'a aktarılır.
+- "Paylaş" düğmeleri: Dokunduğunuz hadis, ayet, dua veya isim metni yalnızca sizin seçtiğiniz uygulamaya (ör. WhatsApp) aktarılır; uygulama kendisi hiçbir şey göndermez.
 - "Eksik Cami Bildir" düğmesine dokunursanız tarayıcıda OpenStreetMap not sayfası bulunduğunuz konumla açılır; yazdığınız not OpenStreetMap'te herkese açık olarak yayımlanır.
 
 ## 2. Telefonda kalan bilgiler
-Seçtiğiniz şehir, ayarlar, zikir sayısı, son bulunan cami listesi, seçtiğiniz ezan ses dosyası ve bildirim tercihleri yalnızca telefonunuzda saklanır. Uygulamayı kaldırınca silinir.
+Seçtiğiniz şehir, ayarlar, zikir sayısı, hatırlatma tercihleri, son bulunan cami listesi, seçtiğiniz ezan ses dosyası ve bildirim tercihleri yalnızca telefonunuzda saklanır. Uygulamayı kaldırınca silinir.
 
 ## 3. İzinler
 - Konum: Yalnızca yukarıdaki amaçlar için.

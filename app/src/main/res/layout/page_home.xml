@@ -184,6 +184,18 @@
                         android:textSize="18sp"
                         android:textStyle="bold" />
 
+                    <Button
+                        android:id="@+id/hadith_paylas"
+                        style="@style/BigButton"
+                        android:layout_width="wrap_content"
+                        android:layout_gravity="end"
+                        android:layout_marginTop="8dp"
+                        android:minHeight="52dp"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:text="↗ Paylaş"
+                        android:textSize="18sp" />
+
                     <TextView
                         style="@style/Note"
                         android:layout_marginTop="8dp"

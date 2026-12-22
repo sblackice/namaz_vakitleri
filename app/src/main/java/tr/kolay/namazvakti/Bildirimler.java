@@ -3,13 +3,12 @@ package tr.kolay.namazvakti;
 import android.content.Context;
 
 /**
- * Ezan istemeyenler için hazır bildirim sesleri. Üçü de tools/bildirim_sesleri_uret.py ile
+ * Ezan istemeyenler için hazır bildirim sesleri. Hepsi tools/bildirim_sesleri_uret.py ile
  * sıfırdan sentezlendi (kayıt veya örnek kullanılmadı); telif sorunu yoktur.
  *
- * Her sesin kalıcı bir numarası (no) vardır; dosya adı ve bildirim kanalı bu numaraya bağlıdır
- * (bildirim_NO.mp3, kanal "vakit_NO"). Bir ses listeden çıkarılsa bile diğerlerinin numarası değişmez;
- * böylece daha önce oluşmuş bildirim kanalları yanlış sesi çalmaz. (1 numaralı ses 3.1'de "Çan" adıyla vardı,
- * 3.2'de kaldırıldı, 3.3'te aynı ses "Zil" adıyla geri geldi.)
+ * Her sesin kalıcı bir numarası (no) vardır; dosya adı bu numaraya bağlıdır (bildirim_NO.ogg).
+ * 3.4'ten itibaren hazır sesi bildirim kanalı değil uygulamanın kendisi çalar (bkz. Notifier):
+ * bazı telefonlar (ör. bazı Xiaomi modelleri) kanala verilen uygulama içi sesi çalmıyordu.
  * Kayıtlı seçim 0 ise veya listede yoksa telefonun kendi bildirim sesi çalar.
  */
 final class Bildirimler {
@@ -34,10 +33,19 @@ final class Bildirimler {
         new Ses(1, "Zil"),
         new Ses(2, "Üç nota"),
         new Ses(3, "Damla"),
+        new Ses(4, "Kuş cıvıltısı"),
+        new Ses(5, "Rüzgâr çanı"),
+        new Ses(6, "Arp"),
+        new Ses(7, "Kristal"),
     };
 
-    /** Listeden çıkarılmış eski seslerin bildirim kanalları (varsa silinir). Şu an çıkarılmış ses yok. */
-    static final int[] KALDIRILAN_NO = {};
+    /** Eski sürümlerin sesli kanalları ("vakit_NO"); 3.4'te silinir, yerine sessiz "vakit_hazir" gelir. */
+    static final int[] ESKI_KANAL_NO = {1, 2, 3, 4, 5, 6, 7};
+
+    /** Hazır sesin kaynak numarası (R.raw...); bulunamazsa 0. */
+    static int kaynak(Context c, Ses s) {
+        return c.getResources().getIdentifier(s.dosya, "raw", c.getPackageName());
+    }
 
     static Ses bul(int no) {
         for (Ses s : LISTE) if (s.no == no) return s;

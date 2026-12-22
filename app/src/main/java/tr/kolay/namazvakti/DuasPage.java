@@ -28,7 +28,16 @@ final class DuasPage extends Page {
             ((TextView) item.findViewById(R.id.dua_meaning)).setText(d.anlam);
             ((TextView) item.findViewById(R.id.dua_note)).setText(d.not);
             ((TextView) item.findViewById(R.id.dua_source)).setText("Kaynak: " + d.kaynak);
+            final Dualar.Dua dua = d;
+            item.findViewById(R.id.paylas).setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { Ui.paylas(activity, duaMetni(dua)); }
+            });
             list.addView(item);
         }
+    }
+
+    static String duaMetni(Dualar.Dua d) {
+        return d.ad + "\n\n" + d.arapca + "\n\nOkunuşu: " + d.okunus + "\n\nAnlamı: " + d.anlam
+                + "\n\nKaynak: " + d.kaynak + Ui.PAYLAS_IMZA;
     }
 }

@@ -153,6 +153,13 @@ final class EsmaPage extends Page implements TextToSpeech.OnInitListener {
                     if (speaking == detailIndex) stop(); else speakOne(detailIndex);
                 }
             });
+            v.findViewById(R.id.esma_d_paylas).setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View x) {
+                    Esma.Isim e = Esma.LISTE[detailIndex];
+                    Ui.paylas(activity, "Esmâ-ül Hüsnâ " + (detailIndex + 1) + "/" + Esma.LISTE.length + "\n\n"
+                            + e.arapca + "\n" + e.okunus + "\n\n" + e.anlam + Ui.PAYLAS_IMZA);
+                }
+            });
             v.findViewById(R.id.esma_d_close).setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View x) { detail.dismiss(); }
             });

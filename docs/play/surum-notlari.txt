@@ -1,3 +1,3 @@
 <tr-TR>
-Yeni: Kur'an-ı Kerim (114 sûre, okunuş ve meal), resimli Namaz Nasıl Kılınır, Abdest ve Gusül, 32 Farz, aylık ve Ramazan imsakiyesi. Yeni kutu (ızgara) menü. Zikirmatik'e tesbih görünümü. Ezan sesi dinlenirken ses tuşları çalışıyor. En Yakın Cami: yürüme süresi, arama alanı seçimi, internetsiz son liste, yolculukta kendiliğinden yenileme, eksik cami bildirme.
+Yeni: Kur'an-ı Kerim (114 sûre, okunuş ve meal), resimli Namaz Nasıl Kılınır, Abdest ve Gusül, 32 Farz, imsakiye. Kutu menü. Zikirmatik'e tesbih görünümü. Hatırlatmalar: Cuma, sahur, pazartesi-perşembe orucu, kandil, teheccüd. Hadis, ayet ve duaları paylaşma. 7 bildirim sesi (kuş cıvıltısı dahil). En Yakın Cami: yürüme süresi, arama alanı, internetsiz son liste, eksik cami bildirme.
 </tr-TR>

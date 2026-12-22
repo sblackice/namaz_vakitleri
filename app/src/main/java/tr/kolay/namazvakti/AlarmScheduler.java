@@ -15,6 +15,10 @@ final class AlarmScheduler {
     private AlarmScheduler() {}
 
     static final String ACTION = "tr.kolay.namazvakti.VAKIT";
+    /** Hatırlatmalar (Cuma, sahur …) ayrı bir alarmla kurulur. */
+    static final String ACTION_HATIRLAT = "tr.kolay.namazvakti.HATIRLAT";
+    static final String EXTRA_BASLIK = "baslik";
+    static final String EXTRA_METIN = "metin";
     static final String EXTRA_INDEX = "index";
     static final String EXTRA_TYPE = "type";
     static final String EXTRA_TIME = "time";
@@ -53,9 +57,17 @@ final class AlarmScheduler {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
+    static PendingIntent hatirlatmaPending(Context c, Intent extras) {
+        Intent i = new Intent(c, AlarmReceiver.class).setAction(ACTION_HATIRLAT);
+        if (extras != null) i.putExtras(extras);
+        return PendingIntent.getBroadcast(c, 101, i,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
     static void schedule(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
+        scheduleHatirlatma(c, am);
         long[] ev = nextEvent(c, Clock.now());
         if (ev == null) {
             am.cancel(pending(c, null));
@@ -65,7 +77,26 @@ final class AlarmScheduler {
                 .putExtra(EXTRA_TIME, ev[0])
                 .putExtra(EXTRA_INDEX, (int) ev[1])
                 .putExtra(EXTRA_TYPE, (int) ev[2]);
-        PendingIntent pi = pending(c, extras);
+        kur(am, ev[0], pending(c, extras));
+    }
+
+    /** Sıradaki açık hatırlatmayı kurar; yoksa eskisini iptal eder. */
+    static void scheduleHatirlatma(Context c, AlarmManager am) {
+        Hatirlatmalar.Olay o = Hatirlatmalar.sonraki(c, Clock.now());
+        if (o == null) {
+            am.cancel(hatirlatmaPending(c, null));
+            return;
+        }
+        Intent extras = new Intent()
+                .putExtra(EXTRA_TIME, o.zaman)
+                .putExtra(EXTRA_TYPE, o.tur)
+                .putExtra(EXTRA_BASLIK, o.baslik)
+                .putExtra(EXTRA_METIN, o.metin);
+        kur(am, o.zaman, hatirlatmaPending(c, extras));
+    }
+
+    private static void kur(AlarmManager am, long zaman, PendingIntent pi) {
+        long[] ev = {zaman};
         boolean exactAllowed = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
         try {
             if (exactAllowed) {

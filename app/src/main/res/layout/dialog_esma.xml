@@ -88,6 +88,18 @@
     </LinearLayout>
 
     <TextView
+        android:id="@+id/esma_d_paylas"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/esma_bar"
+        android:gravity="center"
+        android:text="↗ Paylaş"
+        android:textColor="#FFFFFF"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+
+    <TextView
         android:id="@+id/esma_d_close"
         android:layout_width="match_parent"
         android:layout_height="60dp"

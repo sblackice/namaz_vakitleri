@@ -169,4 +169,26 @@ final class Ui {
         action.setOnClickListener(click);
         action.setVisibility(View.VISIBLE);
     }
+
+    /** Paylaşılan metnin sonuna eklenen imza. */
+    static final String PAYLAS_IMZA = "\n\n— Namaz Vakitleri uygulamasından paylaşıldı";
+
+    /** "Uygulamayı Paylaş" metni (Play Store bağlantısı uygulama yayımlanınca çalışır). */
+    static final String UYGULAMA_TANITIM = "Namaz Vakitleri: reklamsız namaz vakitleri, ezan, kıble, "
+            + "Kur'an-ı Kerim, namaz rehberi ve imsakiye.\n"
+            + "https://play.google.com/store/apps/details?id=tr.kolay.namazvakti";
+
+    /** Paylaşma penceresini açar (WhatsApp, SMS, e-posta …). Uygulama hiçbir şeyi kendisi göndermez. */
+    static void paylas(Context c, String metin) {
+        android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(android.content.Intent.EXTRA_TEXT, metin);
+        android.content.Intent secici = android.content.Intent.createChooser(i, "Paylaş");
+        if (!(c instanceof android.app.Activity)) secici.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            c.startActivity(secici);
+        } catch (RuntimeException ignored) {
+            // paylaşacak uygulama yok
+        }
+    }
 }

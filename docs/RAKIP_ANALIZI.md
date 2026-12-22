@@ -43,6 +43,9 @@ Sadece onlarda olanlar (açıklamalarına göre):
 1. **Kaza Namazı Takibi** ve **Zekât Hesaplama** denendi, sonra sizin isteğinizle kaldırıldı.
 2. **Menü** 3 sütunlu kutular hâlinde yeniden tasarlandı.
 3. **Zikirmatik'e tesbih görünümü** eklendi. İstenirse eski sayaç görünümüne dönülebiliyor.
+4. **Hatırlatmalar** eklendi: Cuma, sahur, pazartesi-perşembe orucu, kandil ve bayramlar, teheccüd. Her biri ayrı açılıp kapanıyor.
+5. **Paylaş** düğmeleri: Günün Hadisi, ayetler, dualar, Esmâ-ül Hüsnâ ve menüde "Uygulamayı Paylaş".
+6. **Bildirim sesleri** 7'ye çıkarıldı (Zil, Üç nota, Damla, Kuş cıvıltısı, Rüzgâr çanı, Arp, Kristal). Sesler artık telefonun bildirim kanalına bırakılmıyor, uygulama kendisi çalıyor.
 4. **En Yakın Cami geliştirmeleri:**
    - Yürüme süresi tahmini. Saatte 5 km yürüme hızı alınıyor; kuş uçuşu mesafeye yolların dolambaçlı olması için %25 ekleniyor. Bu bir tahmindir.
    - Arama alanı seçilebiliyor: 1, 3, 5, 10 veya 25 km. Seçilen alanda az cami çıkarsa arama 10 km'ye genişliyor.

@@ -7,7 +7,10 @@ Türkiye'nin 81 ili ve 973 ilçesi için vakitler internet olmadan telefonda hes
 İsterseniz gittiğiniz yere göre vakitler kendiliğinden güncellenir. Konumunuz telefonunuzda kalır.
 
 ★ Ezan ve hatırlatma
-Vakit girince ezan veya bildirim; isterseniz vakitten önce hatırlatma. Uygulamada 3 hazır ezan sesi vardır, kendi ses dosyanızı da seçebilirsiniz. Ezan istemeyenler için 3 hazır bildirim sesi (Zil, Üç nota, Damla) de vardır.
+Vakit girince ezan veya bildirim; isterseniz vakitten önce hatırlatma. Uygulamada 3 hazır ezan sesi vardır, kendi ses dosyanızı da seçebilirsiniz. Ezan istemeyenler için 7 hazır bildirim sesi de vardır: Zil, Üç nota, Damla, Kuş cıvıltısı, Rüzgâr çanı, Arp ve Kristal.
+
+★ Hatırlatmalar
+İsteğe bağlı, açıp kapatabileceğiniz hatırlatmalar: Cuma, Ramazan'da sahur, pazartesi-perşembe orucu, kandil ve bayramlar, teheccüd vakti.
 
 ★ Kıble pusulası
 Seccade üzerinde Kâbe yönünü gösteren ok. Kıble'ye döndüğünüzde haber verir; pusula kayarsa kendini düzeltir.
@@ -45,6 +48,7 @@ Hedef belirleyin; hedefe gelince sayaç durur, telefon titrer, onay verirseniz d
 
 ★ Diğer
 • Her gün değişen Günün Hadisi (Buhârî ve Müslim)
+• Hadis, ayet, dua ve Esmâ'yı tek dokunuşla paylaşma
 • 7 renk teması ve 3 yazı boyutu
 • Ana ekran bileşeni (widget)
 

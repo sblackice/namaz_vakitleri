@@ -27,6 +27,7 @@ public class KuranSureActivity extends Activity {
             return;
         }
         Kuran.Sure s = sureler.get(no - 1);
+        sureAdi = s.ad;
         scale = Prefs.textScale(this);
         View page = findViewById(R.id.sure_page);
         Ui.header(page, getString(R.string.menu_kuran), no + ". " + s.ad + " Sûresi");
@@ -51,6 +52,7 @@ public class KuranSureActivity extends Activity {
             ((TextView) h.findViewById(R.id.ayet_okunus)).setText(f.okunus);
             ((TextView) h.findViewById(R.id.ayet_meal)).setText(f.meal);
             h.findViewById(R.id.ayet_dipnot).setVisibility(View.GONE);
+            h.findViewById(R.id.paylas).setVisibility(View.GONE);
             Ui.scaleText(h, scale);
             lv.addHeaderView(h, null, false);
         }
@@ -71,8 +73,20 @@ public class KuranSureActivity extends Activity {
                 TextView d = (TextView) v.findViewById(R.id.ayet_dipnot);
                 d.setText(a.dipnot);
                 d.setVisibility(a.dipnot.isEmpty() ? View.GONE : View.VISIBLE);
+                final String paylasMetni = ayetMetni(sureAdi, a);
+                v.findViewById(R.id.paylas).setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View x) { Ui.paylas(KuranSureActivity.this, paylasMetni); }
+                });
                 return v;
             }
         });
+    }
+
+    private String sureAdi = "";
+
+    /** Paylaşılacak ayet metni: sûre ve ayet no, Arapçası, okunuşu ve meali. */
+    static String ayetMetni(String sure, Kuran.Ayet a) {
+        return sure + " Sûresi, " + a.no + ". ayet\n\n" + a.arapca + "\n\nOkunuşu: " + a.okunus
+                + "\n\nMeali: " + a.meal + Ui.PAYLAS_IMZA;
     }
 }

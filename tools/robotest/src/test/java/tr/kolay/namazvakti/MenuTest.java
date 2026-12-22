@@ -77,7 +77,7 @@ public class MenuTest {
         ShadowLooper.idleMainLooper();
 
         LinearLayout items = (LinearLayout) a.findViewById(R.id.menu_items);
-        String[] labels = {"Kur'an-ı Kerim", "Namaz Nasıl Kılınır", "Abdest ve Gusül", "32 Farz", "İmsakiye", "En Yakın Cami", "Esmâ-ül Hüsnâ", "Zikirmatik", "Renk Teması"};
+        String[] labels = {"Kur'an-ı Kerim", "Namaz Nasıl Kılınır", "Abdest ve Gusül", "32 Farz", "İmsakiye", "En Yakın Cami", "Esmâ-ül Hüsnâ", "Zikirmatik", "Hatırlatmalar", "Renk Teması", "Ayarlar", "Uygulamayı Paylaş"};
         // 3 sütunlu ızgara: 9 bölüm = 3 satır
         assertEquals((labels.length + MenuPage.SUTUN - 1) / MenuPage.SUTUN, items.getChildCount());
         for (int i = 0; i < labels.length; i++) {

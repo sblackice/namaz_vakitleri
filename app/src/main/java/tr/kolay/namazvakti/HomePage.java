@@ -36,6 +36,9 @@ final class HomePage extends Page {
         hadithText = (TextView) view.findViewById(R.id.hadith_text);
         hadithNarrator = (TextView) view.findViewById(R.id.hadith_narrator);
         hadithSource = (TextView) view.findViewById(R.id.hadith_source);
+        view.findViewById(R.id.hadith_paylas).setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { Ui.paylas(activity, hadisMetni(Hadisler.LISTE[hadithIndex])); }
+        });
         noPlaceBox = view.findViewById(R.id.no_place_box);
         timesBox = view.findViewById(R.id.times_box);
         scrollHint = (TextView) view.findViewById(R.id.scroll_hint);
@@ -179,5 +182,11 @@ final class HomePage extends Page {
         hadithText.setText(h.metin.contains("“") ? h.metin : "“" + h.metin + "”");
         hadithNarrator.setText("Rivayet eden: " + h.ravi);
         hadithSource.setText("Kaynak: " + h.kaynak);
+    }
+
+    /** Paylaşılacak hadis metni: metin, rivayet eden ve kaynak. */
+    static String hadisMetni(Hadisler.Hadis h) {
+        return "Günün Hadisi\n\n" + (h.metin.contains("“") ? h.metin : "“" + h.metin + "”")
+                + "\n\nRivayet eden: " + h.ravi + "\nKaynak: " + h.kaynak + Ui.PAYLAS_IMZA;
     }
 }

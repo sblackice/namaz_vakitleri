@@ -24,6 +24,12 @@
     <item name="menu_abdest" type="id" />
     <item name="menu_farz" type="id" />
     <item name="menu_imsakiye" type="id" />
+    <item name="menu_hatirlatma" type="id" />
+    <item name="menu_ayarlar" type="id" />
+    <item name="menu_paylas" type="id" />
+    <item name="hatirlatma_list" type="id" />
+    <item name="hatirlatma_sonraki" type="id" />
+    <item name="paylas" type="id" />
     <item name="abdest_list" type="id" />
     <item name="farz_list" type="id" />
     <item name="imsakiye_list" type="id" />
